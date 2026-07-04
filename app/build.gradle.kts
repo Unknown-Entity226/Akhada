@@ -5,16 +5,12 @@ plugins {
 
 android {
     namespace = "com.unknown.akhada"
-    compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
-    }
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.unknown.akhada"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -57,7 +53,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     // MediaPipe Pose Landmarker Library
-    implementation("com.google.mediapipe:tasks-vision:0.10.35")
+    implementation(libs.mediapipe.tasks.vision)
 
     // CameraX for accessing the phone camera
     val cameraxVersion = "1.7.0-alpha02"
