@@ -11,4 +11,7 @@
     <string name="option_equipments">Equipments</string>
     <string name="option_exercises">Exercises</string>
     <string name="title_equipments">Equipments List</string>
+    <string name="search_nearby_gyms">Search Nearby Gyms</string>
+    <string name="filter_gyms">Filter</string>
+    <string name="show_latest_gyms">Show Latest Gym Entries</string>
 </resources>

@@ -1,8 +1,13 @@
 package com.unknown.akhada
 
 import android.os.Bundle
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 
@@ -12,21 +17,52 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
+        val mainView = findViewById<View>(R.id.main)
+        ViewCompat.setOnApplyWindowInsetsListener(mainView) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            
+            // Map top inset to header layout margins for premium status bar clearance
+            val headerTopMargin = systemBars.top + (16 * resources.displayMetrics.density).toInt()
+            findViewById<View>(R.id.tvAppName).updateLayoutParams<ConstraintLayout.LayoutParams> {
+                topMargin = headerTopMargin
+            }
+            findViewById<View>(R.id.ivProfileIcon).updateLayoutParams<ConstraintLayout.LayoutParams> {
+                topMargin = headerTopMargin
+            }
+
+            // Map bottom inset to navigation footer to float above system nav zone
+            val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
+            bottomNav.setPadding(0, 0, 0, systemBars.bottom)
+            
+            insets
+        }
+
         val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
+                R.id.nav_home -> {
+                    replaceFragment(HomeFragment())
+                    true
+                }
                 R.id.nav_workout -> {
                     replaceFragment(WorkoutFragment())
                     true
                 }
-                // Handle other tabs if needed
+                R.id.nav_map -> {
+                    replaceFragment(MapFragment())
+                    true
+                }
+                R.id.nav_settings -> {
+                    replaceFragment(SettingsFragment())
+                    true
+                }
                 else -> false
             }
         }
 
         // Set default fragment
         if (savedInstanceState == null) {
-            bottomNavigation.selectedItemId = R.id.nav_workout
+            bottomNavigation.selectedItemId = R.id.nav_home
         }
     }
 
