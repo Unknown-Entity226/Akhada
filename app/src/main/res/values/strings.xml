@@ -14,4 +14,10 @@
     <string name="search_nearby_gyms">Search Nearby Gyms</string>
     <string name="filter_gyms">Filter</string>
     <string name="show_latest_gyms">Show Latest Gym Entries</string>
+
+    <string name="tab_equipments">Equipments</string>
+    <string name="tab_exercises">Exercises</string>
+    <string name="section_local_gym">Equipments Available in Your Gym</string>
+    <string name="section_general_directory">General Equipments Directory</string>
+    <string name="badge_available">A</string>
 </resources>

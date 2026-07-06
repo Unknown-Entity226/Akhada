@@ -34,7 +34,7 @@ class WorkoutFragment : Fragment() {
             when (item.title) {
                 getString(R.string.option_equipments) -> {
                     parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragmentContainer, EquipmentListFragment())
+                        .replace(R.id.fragmentContainer, ExploreEquipmentFragment())
                         .addToBackStack(null)
                         .commit()
                     true
