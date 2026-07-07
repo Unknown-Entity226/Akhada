@@ -16,9 +16,9 @@ class SettingsFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_settings, container, false)
 
-        setupRow(view.findViewById(R.id.rowPrivacy), "Privacy", "Change your password", R.drawable.ic_privacy)
-        setupRow(view.findViewById(R.id.rowNotifications), "Notifications", "Manage app alerts", R.drawable.ic_notifications)
-        setupRow(view.findViewById(R.id.rowSecurity), "Security", "Account safety & logs", R.drawable.ic_security)
+        setupRow(view.findViewById(R.id.rowPrivacy), getString(R.string.setting_privacy_title), getString(R.string.setting_privacy_desc), R.drawable.ic_privacy)
+        setupRow(view.findViewById(R.id.rowNotifications), getString(R.string.setting_notifications_title), getString(R.string.setting_notifications_desc), R.drawable.ic_notifications)
+        setupRow(view.findViewById(R.id.rowSecurity), getString(R.string.setting_security_title), getString(R.string.setting_security_desc), R.drawable.ic_security)
 
         return view
     }

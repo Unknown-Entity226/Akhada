@@ -18,6 +18,8 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         val mainView = findViewById<View>(R.id.main)
+        val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
+        
         ViewCompat.setOnApplyWindowInsetsListener(mainView) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             
@@ -31,13 +33,11 @@ class MainActivity : AppCompatActivity() {
             }
 
             // Map bottom inset to navigation footer to float above system nav zone
-            val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigation)
-            bottomNav.setPadding(0, 0, 0, systemBars.bottom)
+            bottomNavigation.setPadding(0, 0, 0, systemBars.bottom)
             
             insets
         }
 
-        val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {

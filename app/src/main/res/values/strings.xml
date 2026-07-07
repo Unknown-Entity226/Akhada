@@ -20,4 +20,29 @@
     <string name="section_local_gym">Equipments Available in Your Gym</string>
     <string name="section_general_directory">General Equipments Directory</string>
     <string name="badge_available">A</string>
+
+    <!-- Equipment Names -->
+    <string name="equipment_power_rack">Power Rack</string>
+    <string name="equipment_olympic_bar">Olympic Bar</string>
+    <string name="equipment_kettlebells">Kettlebells</string>
+    <string name="equipment_bench_press">Bench Press</string>
+    <string name="equipment_incline_bench">Incline Bench</string>
+    <string name="equipment_pec_deck">Pec Deck</string>
+    <string name="equipment_lat_pulldown">Lat Pulldown</string>
+    <string name="equipment_seated_row">Seated Row</string>
+    <string name="equipment_t_bar_row">T-Bar Row</string>
+
+    <!-- Categories -->
+    <string name="category_strength">Strength</string>
+    <string name="category_functional">Functional</string>
+    <string name="category_chest">Chest</string>
+    <string name="category_back">Back</string>
+
+    <!-- Settings -->
+    <string name="setting_privacy_title">Privacy</string>
+    <string name="setting_privacy_desc">Change your password</string>
+    <string name="setting_notifications_title">Notifications</string>
+    <string name="setting_notifications_desc">Manage app alerts</string>
+    <string name="setting_security_title">Security</string>
+    <string name="setting_security_desc">Account safety &amp; logs</string>
 </resources>

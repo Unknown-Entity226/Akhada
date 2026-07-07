@@ -40,9 +40,9 @@ class ExploreEquipmentFragment : Fragment() {
 
     private fun setupLocalSection(recyclerView: RecyclerView) {
         val localItems = listOf(
-            EquipmentItem(1, "Power Rack", "Strength", android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
-            EquipmentItem(2, "Olympic Bar", "Strength", android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
-            EquipmentItem(3, "Kettlebells", "Functional", android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
+            EquipmentItem(1, getString(R.string.equipment_power_rack), getString(R.string.category_strength), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
+            EquipmentItem(2, getString(R.string.equipment_olympic_bar), getString(R.string.category_strength), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
+            EquipmentItem(3, getString(R.string.equipment_kettlebells), getString(R.string.category_functional), android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
         )
         
         recyclerView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
@@ -51,20 +51,20 @@ class ExploreEquipmentFragment : Fragment() {
 
     private fun setupGeneralDirectory(recyclerView: RecyclerView) {
         val chestItems = listOf(
-            EquipmentItem(4, "Bench Press", "Chest", android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
-            EquipmentItem(5, "Incline Bench", "Chest", android.R.drawable.ic_menu_gallery, isAvailableLocally = false),
-            EquipmentItem(6, "Pec Deck", "Chest", android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
+            EquipmentItem(4, getString(R.string.equipment_bench_press), getString(R.string.category_chest), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
+            EquipmentItem(5, getString(R.string.equipment_incline_bench), getString(R.string.category_chest), android.R.drawable.ic_menu_gallery, isAvailableLocally = false),
+            EquipmentItem(6, getString(R.string.equipment_pec_deck), getString(R.string.category_chest), android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
         )
 
         val backItems = listOf(
-            EquipmentItem(7, "Lat Pulldown", "Back", android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
-            EquipmentItem(8, "Seated Row", "Back", android.R.drawable.ic_menu_gallery, isAvailableLocally = false),
-            EquipmentItem(9, "T-Bar Row", "Back", android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
+            EquipmentItem(7, getString(R.string.equipment_lat_pulldown), getString(R.string.category_back), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
+            EquipmentItem(8, getString(R.string.equipment_seated_row), getString(R.string.category_back), android.R.drawable.ic_menu_gallery, isAvailableLocally = false),
+            EquipmentItem(9, getString(R.string.equipment_t_bar_row), getString(R.string.category_back), android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
         )
 
         val categories = listOf(
-            EquipmentCategory("Chest", chestItems),
-            EquipmentCategory("Back", backItems)
+            EquipmentCategory(getString(R.string.category_chest), chestItems),
+            EquipmentCategory(getString(R.string.category_back), backItems)
         )
 
         recyclerView.layoutManager = LinearLayoutManager(context)
