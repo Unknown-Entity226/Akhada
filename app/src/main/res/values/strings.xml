@@ -45,4 +45,13 @@
     <string name="setting_notifications_desc">Manage app alerts</string>
     <string name="setting_security_title">Security</string>
     <string name="setting_security_desc">Account safety &amp; logs</string>
+
+    <!-- Home Dashboard -->
+    <string name="welcome_user">Welcome, %1$s</string>
+    <string name="last_workout_title">Last Workout Logged</string>
+    <string name="today_recommendation_title">Today\'s Target Recommendation</string>
+    <string name="btn_login_signup">Login / SignUp</string>
+    <string name="unauth_prompt">Join the Akhada elite. Track your progress and get personalized protocols.</string>
+    <string name="workout_metrics_format">%1$d mins • %2$d kcal • %3$d sets</string>
+    <string name="title_created_routines">Your Created Routines</string>
 </resources>
