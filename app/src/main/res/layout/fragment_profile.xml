@@ -106,6 +106,7 @@
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_pencil"
             app:iconGravity="textStart"
+            app:iconTint="#FFFFFF"
             app:layout_constraintTop_toBottomOf="@id/ivProfileAvatar" />
 
         <com.google.android.material.button.MaterialButton
@@ -121,6 +122,7 @@
             app:cornerRadius="12dp"
             app:icon="@drawable/ic_measurements"
             app:iconGravity="textStart"
+            app:iconTint="#FFFFFF"
             app:layout_constraintTop_toBottomOf="@id/btnEditProfile" />
 
         <!-- Graph Section -->
@@ -159,12 +161,11 @@
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <!-- Mock Graph Area -->
-                <View
+                <com.unknown.akhada.ui.WorkoutGraphView
                     android:id="@+id/graphCanvas"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="16dp"
-                    android:background="@drawable/bg_card_blue_edge"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvGraphTitle" />
 

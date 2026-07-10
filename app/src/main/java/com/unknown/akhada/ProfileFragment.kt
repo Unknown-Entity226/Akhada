@@ -1,5 +1,6 @@
 package com.unknown.akhada
 
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,10 +8,19 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
-import android.widget.Toast
+import android.widget.TextView
 import androidx.fragment.app.Fragment
+import com.google.android.material.imageview.ShapeableImageView
+import com.unknown.akhada.data.SessionManager
+import com.unknown.akhada.ui.WorkoutGraphView
+import kotlin.random.Random
 
 class ProfileFragment : Fragment() {
+
+    private lateinit var graphView: WorkoutGraphView
+    private lateinit var sessionManager: SessionManager
+    private lateinit var tvName: TextView
+    private lateinit var ivAvatar: ShapeableImageView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -22,7 +32,37 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        sessionManager = SessionManager(requireContext())
+        graphView = view.findViewById(R.id.graphCanvas)
+        tvName = view.findViewById(R.id.tvProfileName)
+        ivAvatar = view.findViewById(R.id.ivProfileAvatar)
+        
         setupGraphFilter(view)
+
+        view.findViewById<View>(R.id.btnEditProfile).setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, EditProfileFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (activity as? MainActivity)?.setProfileIconVisible(visible = false)
+        refreshProfileData()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        (activity as? MainActivity)?.setProfileIconVisible(visible = true)
+    }
+
+    private fun refreshProfileData() {
+        tvName.text = sessionManager.getUsername()
+        sessionManager.getImageUri()?.let {
+            ivAvatar.setImageURI(Uri.parse(it))
+        }
     }
 
     private fun setupGraphFilter(view: View) {
@@ -50,22 +90,41 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    /**
-     * Logic to refresh the graph axis and data based on selected time range
-     */
     private fun updateGraphBounds(filterType: String) {
-        // Logic to alter X-axis (Days/Weeks/Months) and Y-axis (Hours)
-        // For simulation, we show a toast with the logic refresh
-        Toast.makeText(requireContext(), "Refreshing Graph for: $filterType", Toast.LENGTH_SHORT).show()
-        
-        when (filterType) {
+        val (data, labels) = when (filterType) {
             getString(R.string.filter_this_week) -> {
-                // X: Mon, Tue... Sun | Y: 0-5 hrs
+                Pair(
+                    FloatArray(7) { (Random.nextFloat() * 4) + 1 },
+                    arrayOf("M", "T", "W", "T", "F", "S", "S")
+                )
             }
             getString(R.string.filter_this_month) -> {
-                // X: Week 1, 2, 3, 4 | Y: 0-20 hrs
+                Pair(
+                    FloatArray(4) { (Random.nextFloat() * 15) + 5 },
+                    arrayOf("W1", "W2", "W3", "W4")
+                )
             }
-            // ... etc
+            getString(R.string.filter_last_month) -> {
+                Pair(
+                    FloatArray(4) { (Random.nextFloat() * 15) + 5 },
+                    arrayOf("W1", "W2", "W3", "W4")
+                )
+            }
+            getString(R.string.filter_last_3_months) -> {
+                Pair(
+                    FloatArray(3) { (Random.nextFloat() * 50) + 20 },
+                    arrayOf("M1", "M2", "M3")
+                )
+            }
+            getString(R.string.filter_last_year) -> {
+                Pair(
+                    FloatArray(4) { (Random.nextFloat() * 150) + 100 },
+                    arrayOf("Q1", "Q2", "Q3", "Q4")
+                )
+            }
+            else -> Pair(floatArrayOf(), arrayOf())
         }
+        
+        graphView.setData(data, labels)
     }
 }

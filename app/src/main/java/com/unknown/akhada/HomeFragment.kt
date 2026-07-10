@@ -40,6 +40,11 @@ class HomeFragment : Fragment() {
         setupUI(view)
     }
 
+    override fun onResume() {
+        super.onResume()
+        view?.let { setupUI(it) }
+    }
+
     private fun setupUI(view: View) {
         val layoutUnauth = view.findViewById<View>(R.id.layout_unauthenticated)
         val layoutAuth = view.findViewById<View>(R.id.layout_authenticated)

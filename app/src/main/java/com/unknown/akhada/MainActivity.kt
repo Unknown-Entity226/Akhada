@@ -17,6 +17,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
+        refreshProfileIcon()
+
         val mainView = findViewById<View>(R.id.main)
         val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         
@@ -74,5 +76,17 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragmentContainer, fragment)
             .commit()
+    }
+
+    fun setProfileIconVisible(visible: Boolean) {
+        findViewById<View>(R.id.ivProfileIcon).visibility = if (visible) View.VISIBLE else View.GONE
+    }
+
+    fun refreshProfileIcon() {
+        val sessionManager = com.unknown.akhada.data.SessionManager(this)
+        sessionManager.getImageUri()?.let {
+            findViewById<com.google.android.material.imageview.ShapeableImageView>(R.id.ivProfileIcon)
+                .setImageURI(android.net.Uri.parse(it))
+        }
     }
 }
