@@ -68,4 +68,23 @@
     <string name="filter_last_month">Last Month</string>
     <string name="filter_last_3_months">Last 3 Months</string>
     <string name="filter_last_year">Last Year</string>
+
+    <!-- Point Store & Tasks -->
+    <string name="menu_point_store">Store</string>
+    <string name="title_todays_task">Today\'s Task</string>
+    <string name="points_format">Your Points: %1$d</string>
+    <string name="point_store_subtitle">Your hardwork pays off</string>
+    <string name="btn_get_points">Get points</string>
+    <string name="title_top_recommendations">Top Recommendations</string>
+    <string name="title_other_ways_spend">Other ways you can spend it</string>
+    <string name="task_difficulty_easy">Easy</string>
+    <string name="task_difficulty_medium">Medium</string>
+    <string name="task_difficulty_hard">Hard</string>
+    <string name="points_allocated">%1$d Points</string>
+    <string name="chevron_right">></string>
+    <string name="task_points_allocated_label">Points Allocated</string>
+    <string name="btn_complete_task">Verify &amp; Complete</string>
+    <string name="mock_task_headline">Morning Mobility &amp; Core Activation</string>
+    <string name="mock_task_trainer">Coach Aryan</string>
+    <string name="mock_task_desc">1. Cat-Cow Stretch (10 reps)\n2. Bird-Dog (15 reps)\n3. Plank Hold (60 sec)\n4. Dead Bug (20 reps)</string>
 </resources>

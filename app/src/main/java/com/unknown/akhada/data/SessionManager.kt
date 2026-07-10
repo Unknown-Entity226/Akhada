@@ -16,6 +16,7 @@ class SessionManager(context: Context) {
         private const val KEY_PHONE = "user_phone"
         private const val KEY_EMAIL = "user_email"
         private const val KEY_IMAGE_URI = "user_image_uri"
+        private const val KEY_POINTS = "user_points"
         
         // Mock fallbacks
         private const val MOCK_USERNAME = "Aarav Gupta"
@@ -23,6 +24,7 @@ class SessionManager(context: Context) {
         private const val MOCK_GENDER = "Male"
         private const val MOCK_PHONE = "+91 9876543210"
         private const val MOCK_EMAIL = "aarav.gupta@akhada.com"
+        private const val MOCK_POINTS = 450
     }
 
     fun isLoggedIn(): Boolean {
@@ -34,6 +36,7 @@ class SessionManager(context: Context) {
             putBoolean(KEY_IS_LOGGED_IN, true)
             putString(KEY_USERNAME, username)
             putString(KEY_TOKEN, token)
+            putInt(KEY_POINTS, MOCK_POINTS)
             apply()
         }
     }
@@ -84,6 +87,14 @@ class SessionManager(context: Context) {
 
     fun getImageUri(): String? {
         return prefs.getString(KEY_IMAGE_URI, null)
+    }
+
+    fun setPoints(points: Int) {
+        prefs.edit().putInt(KEY_POINTS, points).apply()
+    }
+
+    fun getPoints(): Int {
+        return prefs.getInt(KEY_POINTS, MOCK_POINTS)
     }
 
     fun clearSession() {

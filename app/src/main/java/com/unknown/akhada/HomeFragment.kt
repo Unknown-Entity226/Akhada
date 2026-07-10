@@ -64,6 +64,13 @@ class HomeFragment : Fragment() {
                 // In a real app: findNavController().navigate(R.id.loginFragment)
             }
         }
+
+        view.findViewById<View>(R.id.cardTodaysTask)?.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, TaskDetailsFragment())
+                .addToBackStack(null)
+                .commit()
+        }
     }
 
     private fun populateDashboard(view: View) {

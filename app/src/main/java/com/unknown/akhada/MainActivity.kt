@@ -54,6 +54,10 @@ class MainActivity : AppCompatActivity() {
                     replaceFragment(MapFragment())
                     true
                 }
+                R.id.nav_point_store -> {
+                    replaceFragment(PointStoreFragment())
+                    true
+                }
                 R.id.nav_settings -> {
                     replaceFragment(SettingsFragment())
                     true
