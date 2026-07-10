@@ -21,11 +21,13 @@
     <!-- Top Header Bar Overlay -->
 
     <!-- Overlay Row: Filter and Search -->
+
     <LinearLayout
         android:id="@+id/btnFilterDropdown"
         android:layout_width="wrap_content"
-        android:layout_height="44dp"
+        android:layout_height="48dp"
         android:layout_marginStart="20dp"
+        android:layout_marginEnd="12dp"
         android:background="@drawable/bg_filter_dropdown"
         android:clickable="true"
         android:elevation="4dp"
@@ -34,14 +36,17 @@
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingEnd="12dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/searchNearbyAnchor"
         app:layout_constraintStart_toStartOf="parent"
-        tools:layout_editor_absoluteY="66dp">
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.075">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/filter_gyms"
-            android:textColor="#424242"
+            android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -50,7 +55,8 @@
             android:layout_height="20dp"
             android:layout_marginStart="8dp"
             android:contentDescription="@null"
-            android:src="@drawable/ic_arrow_drop_down" />
+            android:src="@drawable/ic_arrow_drop_down"
+            app:tint="#FFFFFF" />
     </LinearLayout>
 
     <LinearLayout
