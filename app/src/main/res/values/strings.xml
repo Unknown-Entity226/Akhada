@@ -54,4 +54,18 @@
     <string name="unauth_prompt">Join the Akhada elite. Track your progress and get personalized protocols.</string>
     <string name="workout_metrics_format">%1$d mins • %2$d kcal • %3$d sets</string>
     <string name="title_created_routines">Your Created Routines</string>
+
+    <!-- Profile -->
+    <string name="profile_workouts">42 Workouts</string>
+    <string name="profile_gym">Iron Core Akhada</string>
+    <string name="profile_attendance">85% Att.</string>
+    <string name="profile_name_mock">Aarav Gupta</string>
+    <string name="btn_edit_profile">Edit Profile</string>
+    <string name="btn_body_measurements">Body Measurements</string>
+    <string name="graph_title">Workout Hours</string>
+    <string name="filter_this_week">This Week</string>
+    <string name="filter_this_month">This Month</string>
+    <string name="filter_last_month">Last Month</string>
+    <string name="filter_last_3_months">Last 3 Months</string>
+    <string name="filter_last_year">Last Year</string>
 </resources>

@@ -60,6 +60,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<View>(R.id.ivProfileIcon).setOnClickListener {
+            replaceFragment(ProfileFragment())
+        }
+
         // Set default fragment
         if (savedInstanceState == null) {
             bottomNavigation.selectedItemId = R.id.nav_home
