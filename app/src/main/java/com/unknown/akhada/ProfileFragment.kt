@@ -1,6 +1,5 @@
 package com.unknown.akhada
 
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,6 +8,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import com.google.android.material.imageview.ShapeableImageView
 import com.unknown.akhada.data.SessionManager
@@ -25,7 +25,7 @@ class ProfileFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         return inflater.inflate(R.layout.fragment_profile, container, false)
     }
@@ -61,7 +61,7 @@ class ProfileFragment : Fragment() {
     private fun refreshProfileData() {
         tvName.text = sessionManager.getUsername()
         sessionManager.getImageUri()?.let {
-            ivAvatar.setImageURI(Uri.parse(it))
+            ivAvatar.setImageURI(it.toUri())
         }
     }
 
@@ -73,7 +73,7 @@ class ProfileFragment : Fragment() {
             getString(R.string.filter_this_month),
             getString(R.string.filter_last_month),
             getString(R.string.filter_last_3_months),
-            getString(R.string.filter_last_year)
+            getString(R.string.filter_last_year),
         )
 
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, options)

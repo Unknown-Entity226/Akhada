@@ -9,9 +9,6 @@ data class GymFilters(
     var maxPrice: Int? = null,
     var facilityType: String? = null,
     var equipment: MutableSet<String> = mutableSetOf(),
-    var isOpenNow: Boolean = false,
-    var minRating: Double = 0.0,
-    var radiusKm: Int = 10
 ) {
     /**
      * Maps local state into a flat Map of strings for REST API query filtering.
@@ -27,10 +24,6 @@ data class GymFilters(
         if (equipment.isNotEmpty()) {
             map["equipment"] = equipment.joinToString(",")
         }
-        
-        if (isOpenNow) map["open_now"] = "true"
-        if (minRating > 0) map["min_rating"] = minRating.toString()
-        map["radius"] = radiusKm.toString()
         
         return map
     }

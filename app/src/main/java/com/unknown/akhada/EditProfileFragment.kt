@@ -1,6 +1,5 @@
 package com.unknown.akhada
 
-import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.view.LayoutInflater
@@ -12,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import com.google.android.material.imageview.ShapeableImageView
 import com.unknown.akhada.data.SessionManager
@@ -36,7 +36,7 @@ class EditProfileFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         return inflater.inflate(R.layout.fragment_edit_profile, container, false)
     }
@@ -107,13 +107,13 @@ class EditProfileFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        (activity as? MainActivity)?.setProfileIconVisible(false)
+        (activity as? MainActivity)?.setProfileIconVisible(visible = false)
     }
 
     override fun onPause() {
         super.onPause()
         // If we are popping back to ProfileFragment, it will handle hiding it again in its onResume
-        (activity as? MainActivity)?.setProfileIconVisible(true)
+        (activity as? MainActivity)?.setProfileIconVisible(visible = true)
     }
 
     private fun loadCurrentData() {
@@ -124,7 +124,7 @@ class EditProfileFragment : Fragment() {
         tvEmail.text = sessionManager.getEmail()
         
         sessionManager.getImageUri()?.let {
-            ivAvatar.setImageURI(Uri.parse(it))
+            ivAvatar.setImageURI(it.toUri())
         }
     }
 

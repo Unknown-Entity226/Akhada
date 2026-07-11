@@ -16,7 +16,7 @@ class MapFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         return inflater.inflate(R.layout.activity_gym_discovery, container, false)
     }
@@ -95,7 +95,7 @@ class MapFragment : Fragment() {
         }
     }
 
-    private fun updateFilterLabel(view: View) {
+    private fun updateFilterLabel(@Suppress("UNUSED_PARAMETER") view: View) {
         // Optional: Update the UI to show filters are active
     }
 

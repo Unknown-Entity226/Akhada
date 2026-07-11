@@ -14,15 +14,15 @@ class HomeFragment : Fragment() {
     private lateinit var sessionManager: SessionManager
 
     private val workouts = arrayOf(
-        "Heavy Pull Session", "Leg Day Hypertrophy", "Upper Body Power", 
-        "Core & Stability Flow", "HIIT Endurance Protocol"
+        "Heavy Pull Session", "Leg Day Hypertrophy", "Upper Body Power",
+        "Core & Stability Flow", "HIIT Endurance Protocol",
     )
     
     private val recommendations = arrayOf(
         Pair("Push Day Intensity Protocol", "Focus on progressive overload for bench press and overhead movements."),
         Pair("Lower Body Explosiveness", "Incorporate plyometrics and speed work into your squat variations."),
         Pair("Posterior Chain Focus", "Prioritize deadlifts and rows to build a strong back and glutes."),
-        Pair("Metabolic Conditioning", "High-intensity circuits to boost cardiovascular capacity and fat oxidation.")
+        Pair("Metabolic Conditioning", "High-intensity circuits to boost cardiovascular capacity and fat oxidation."),
     )
 
     override fun onCreateView(
@@ -59,7 +59,7 @@ class HomeFragment : Fragment() {
             
             view.findViewById<View>(R.id.btnLoginSignup).setOnClickListener {
                 // For demonstration, toggle mock login and refresh UI
-                sessionManager.toggleMockLogin(true)
+                sessionManager.toggleMockLogin(enable = true)
                 setupUI(view)
                 // In a real app: findNavController().navigate(R.id.loginFragment)
             }

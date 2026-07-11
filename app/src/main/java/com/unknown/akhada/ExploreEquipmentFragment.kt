@@ -42,7 +42,7 @@ class ExploreEquipmentFragment : Fragment() {
         val localItems = listOf(
             EquipmentItem(1, getString(R.string.equipment_power_rack), getString(R.string.category_strength), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
             EquipmentItem(2, getString(R.string.equipment_olympic_bar), getString(R.string.category_strength), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
-            EquipmentItem(3, getString(R.string.equipment_kettlebells), getString(R.string.category_functional), android.R.drawable.ic_menu_gallery, isAvailableLocally = true)
+            EquipmentItem(3, getString(R.string.equipment_kettlebells), getString(R.string.category_functional), android.R.drawable.ic_menu_gallery, isAvailableLocally = true),
         )
         
         recyclerView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)

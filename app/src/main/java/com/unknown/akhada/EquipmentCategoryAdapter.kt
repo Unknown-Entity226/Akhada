@@ -32,7 +32,7 @@ class EquipmentCategoryAdapter(private val categories: List<EquipmentCategory>) 
         holder.rvItems.layoutManager = LinearLayoutManager(
             holder.itemView.context, 
             LinearLayoutManager.HORIZONTAL, 
-            false
+            false,
         )
         holder.rvItems.adapter = EquipmentCardAdapter(category.items)
         

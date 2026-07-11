@@ -5,6 +5,7 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -90,7 +91,7 @@ class MainActivity : AppCompatActivity() {
         val sessionManager = com.unknown.akhada.data.SessionManager(this)
         sessionManager.getImageUri()?.let {
             findViewById<com.google.android.material.imageview.ShapeableImageView>(R.id.ivProfileIcon)
-                .setImageURI(android.net.Uri.parse(it))
+                .setImageURI(it.toUri())
         }
     }
 }

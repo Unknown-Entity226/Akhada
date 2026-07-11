@@ -5,5 +5,5 @@ data class EquipmentItem(
     val name: String,
     val category: String, // e.g., "Chest", "Back", "Legs"
     val thumbnailResId: Int,
-    val isAvailableLocally: Boolean
+    val isAvailableLocally: Boolean,
 )

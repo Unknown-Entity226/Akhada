@@ -2,6 +2,7 @@ package com.unknown.akhada.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 class SessionManager(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -28,7 +29,7 @@ class SessionManager(context: Context) {
     }
 
     fun isLoggedIn(): Boolean {
-        return prefs.getBoolean(KEY_IS_LOGGED_IN, false) || prefs.getString(KEY_TOKEN, null) != null
+        return (prefs.getBoolean(KEY_IS_LOGGED_IN, false) || (prefs.getString(KEY_TOKEN, null) != null))
     }
 
     fun saveLoginSession(username: String, token: String) {
@@ -42,7 +43,7 @@ class SessionManager(context: Context) {
     }
 
     fun setUsername(username: String) {
-        prefs.edit().putString(KEY_USERNAME, username).apply()
+        prefs.edit { putString(KEY_USERNAME, username) }
     }
 
     fun getUsername(): String {
@@ -50,7 +51,7 @@ class SessionManager(context: Context) {
     }
 
     fun setAge(age: String) {
-        prefs.edit().putString(KEY_AGE, age).apply()
+        prefs.edit { putString(KEY_AGE, age) }
     }
 
     fun getAge(): String {
@@ -58,7 +59,7 @@ class SessionManager(context: Context) {
     }
 
     fun setGender(gender: String) {
-        prefs.edit().putString(KEY_GENDER, gender).apply()
+        prefs.edit { putString(KEY_GENDER, gender) }
     }
 
     fun getGender(): String {
@@ -66,7 +67,7 @@ class SessionManager(context: Context) {
     }
 
     fun setPhone(phone: String) {
-        prefs.edit().putString(KEY_PHONE, phone).apply()
+        prefs.edit { putString(KEY_PHONE, phone) }
     }
 
     fun getPhone(): String {
@@ -74,7 +75,7 @@ class SessionManager(context: Context) {
     }
 
     fun setEmail(email: String) {
-        prefs.edit().putString(KEY_EMAIL, email).apply()
+        prefs.edit { putString(KEY_EMAIL, email) }
     }
 
     fun getEmail(): String {
@@ -82,15 +83,11 @@ class SessionManager(context: Context) {
     }
 
     fun setImageUri(uri: String?) {
-        prefs.edit().putString(KEY_IMAGE_URI, uri).apply()
+        prefs.edit { putString(KEY_IMAGE_URI, uri) }
     }
 
     fun getImageUri(): String? {
         return prefs.getString(KEY_IMAGE_URI, null)
-    }
-
-    fun setPoints(points: Int) {
-        prefs.edit().putInt(KEY_POINTS, points).apply()
     }
 
     fun getPoints(): Int {
@@ -98,7 +95,7 @@ class SessionManager(context: Context) {
     }
 
     fun clearSession() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
     fun toggleMockLogin(enable: Boolean) {

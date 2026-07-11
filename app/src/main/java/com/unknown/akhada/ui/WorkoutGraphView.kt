@@ -7,8 +7,10 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 
+import androidx.core.graphics.toColorInt
+
 class WorkoutGraphView @JvmOverloads constructor(
-    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
+    context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
 
     private var data: FloatArray = floatArrayOf()
@@ -27,7 +29,7 @@ class WorkoutGraphView @JvmOverloads constructor(
     }
 
     private val barPaint = Paint().apply {
-        color = Color.parseColor("#2F80ED") // Sports Blue
+        color = "#2F80ED".toColorInt() // Sports Blue
         style = Paint.Style.FILL
     }
 
@@ -48,8 +50,8 @@ class WorkoutGraphView @JvmOverloads constructor(
         if (data.isEmpty()) return
 
         val padding = 60f
-        val graphWidth = width - padding * 2
-        val graphHeight = height - padding * 2
+        val graphWidth = width - (padding * 2)
+        val graphHeight = height - (padding * 2)
 
         // Draw Axes
         canvas.drawLine(padding, padding, padding, height - padding, axisPaint) // Y
