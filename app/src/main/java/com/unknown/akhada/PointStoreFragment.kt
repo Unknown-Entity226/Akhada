@@ -26,5 +26,12 @@ class PointStoreFragment : Fragment() {
 
         val tvPoints = view.findViewById<TextView>(R.id.tvYourPoints)
         tvPoints.text = getString(R.string.points_format, sessionManager.getPoints())
+
+        view.findViewById<View>(R.id.cardGetPoints).setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragmentContainer, TasksListFragment())
+                .addToBackStack(null)
+                .commit()
+        }
     }
 }

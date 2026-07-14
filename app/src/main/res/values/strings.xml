@@ -75,6 +75,7 @@
     <string name="points_format">Your Points: %1$d</string>
     <string name="point_store_subtitle">Your hardwork pays off</string>
     <string name="btn_get_points">Get points</string>
+    <string name="btn_task">Complete Tasks</string>
     <string name="title_top_recommendations">Top Recommendations</string>
     <string name="title_other_ways_spend">Other ways you can spend it</string>
     <string name="task_difficulty_easy">Easy</string>
@@ -87,4 +88,9 @@
     <string name="mock_task_headline">Morning Mobility &amp; Core Activation</string>
     <string name="mock_task_trainer">Coach Aryan</string>
     <string name="mock_task_desc">1. Cat-Cow Stretch (10 reps)\n2. Bird-Dog (15 reps)\n3. Plank Hold (60 sec)\n4. Dead Bug (20 reps)</string>
+    <string name="search_tasks_hint">Search Tasks</string>
+    <string name="difficulty_all">All Difficulties</string>
+    <string name="difficulty_ultimate_locked">Ultimate (Locked)</string>
+    <string name="points_locked">Locked</string>
+    <string name="msg_ultimate_locked">Unlock Ultimate tasks by reaching 1000 points!</string>
 </resources>
