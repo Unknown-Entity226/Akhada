@@ -120,7 +120,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun refreshProfileIcon() {
-        val sessionManager = com.unknown.akhada.data.SessionManager(this)
+        val sessionManager = SessionManager(this)
         sessionManager.getImageUri()?.let {
             findViewById<com.google.android.material.imageview.ShapeableImageView>(R.id.ivProfileIcon)
                 .setImageURI(it.toUri())

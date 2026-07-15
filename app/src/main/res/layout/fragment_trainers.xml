@@ -10,7 +10,7 @@
         android:id="@+id/tvTrainersTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Trainer Workload Monitoring"
+        android:text="@string/title_trainer_monitoring"
         android:textColor="#FFFFFF"
         android:textSize="22sp"
         android:textStyle="bold"

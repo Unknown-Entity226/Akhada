@@ -38,6 +38,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:tint="#BDBDBD"
-        android:contentDescription="View Member Info" />
+        android:contentDescription="@string/desc_view_member_info" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -46,8 +46,7 @@ class SessionManager(context: Context) {
      * Mock validation for testing credentials.
      */
     fun validateTestCredentials(phone: String, password: String): String? {
-        val expectedPassword = TEST_CREDENTIALS[phone]
-        return if (expectedPassword == password) expectedPassword else null
+        return TEST_CREDENTIALS[phone]?.takeIf { it == password }
     }
 
     fun isLoggedIn(): Boolean {

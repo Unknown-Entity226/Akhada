@@ -57,7 +57,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback {
                 }
             mapFragment.getMapAsync(this)
         } catch (e: Exception) {
-            Toast.makeText(requireContext(), "Map Initialization Failed", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.error_map_init), Toast.LENGTH_SHORT).show()
             e.printStackTrace()
         }
         

@@ -3,21 +3,21 @@
     <item
         android:id="@+id/nav_owner_gym"
         android:icon="@drawable/ic_gym"
-        android:title="My Gym" />
+        android:title="@string/menu_owner_gym" />
     <item
         android:id="@+id/nav_owner_trainers"
         android:icon="@drawable/ic_trainers"
-        android:title="Trainers" />
+        android:title="@string/menu_owner_trainers" />
     <item
         android:id="@+id/nav_owner_people"
         android:icon="@drawable/ic_people"
-        android:title="Members" />
+        android:title="@string/menu_owner_members" />
     <item
         android:id="@+id/nav_owner_complaints"
         android:icon="@drawable/ic_chat"
-        android:title="Complaints" />
+        android:title="@string/menu_owner_complaints" />
     <item
         android:id="@+id/nav_owner_settings"
         android:icon="@drawable/ic_settings"
-        android:title="Settings" />
+        android:title="@string/menu_owner_settings" />
 </menu>

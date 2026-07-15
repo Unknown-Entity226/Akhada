@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="120dp"
-        android:text="AKHADA"
+        android:text="@string/app_title"
         android:textColor="#FFFFFF"
         android:textSize="40sp"
         android:textStyle="bold"
@@ -25,7 +25,7 @@
         android:layout_height="64dp"
         android:layout_marginTop="80dp"
         android:backgroundTint="#1A73E8"
-        android:text="Login / SignUp"
+        android:text="@string/btn_login_signup_combined"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="18sp"
@@ -50,13 +50,13 @@
             android:layout_height="24dp"
             android:src="@drawable/ic_person"
             app:tint="#FFFFFF"
-            android:contentDescription="Google Icon" />
+            android:contentDescription="@string/desc_google_icon" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
-            android:text="Login with Google"
+            android:text="@string/btn_google_login"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />

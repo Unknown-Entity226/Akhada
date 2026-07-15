@@ -57,7 +57,7 @@ class ProfileParametersFragment : Fragment() {
 
     private fun fetchMockLocation() {
         // Mocking FusedLocationProvider callback
-        etLocation.setText("28.6139° N, 77.2090° E (Delhi)")
-        Toast.makeText(requireContext(), "Location synchronized natively", Toast.LENGTH_SHORT).show()
+        etLocation.setText(getString(R.string.hint_location) + ": 28.6139° N, 77.2090° E (Delhi)")
+        Toast.makeText(requireContext(), getString(R.string.status_location_synced), Toast.LENGTH_SHORT).show()
     }
 }
