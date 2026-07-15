@@ -11,17 +11,34 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.unknown.akhada.data.SessionManager
+import android.content.Intent
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        val sessionManager = SessionManager(this)
+        if (!sessionManager.isLoggedIn() || !sessionManager.isOnboardingComplete()) {
+            val intent = Intent(this, LoginActivity::class.java)
+            startActivity(intent)
+            finish()
+            return
+        }
+
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
         refreshProfileIcon()
-
+        
         val mainView = findViewById<View>(R.id.main)
         val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
+        
+        // Handle Owner specific navigation
+        if (sessionManager.getUserRole() == SessionManager.ROLE_OWNER) {
+            bottomNavigation.menu.clear()
+            bottomNavigation.inflateMenu(R.menu.owner_bottom_nav_menu)
+        }
         
         ViewCompat.setOnApplyWindowInsetsListener(mainView) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -52,15 +69,23 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_map -> {
-                    replaceFragment(MapFragment())
+                    replaceFragment(GymDiscoveryFragment())
                     true
                 }
                 R.id.nav_point_store -> {
                     replaceFragment(PointStoreFragment())
                     true
                 }
-                R.id.nav_settings -> {
+                R.id.nav_settings, R.id.nav_owner_settings -> {
                     replaceFragment(SettingsFragment())
+                    true
+                }
+                R.id.nav_owner_gym -> {
+                    // replaceFragment(OwnerGymFragment()) // To be implemented
+                    true
+                }
+                R.id.nav_owner_trainers -> {
+                    replaceFragment(TrainersFragment())
                     true
                 }
                 else -> false
@@ -78,9 +103,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun replaceFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+        try {
+            if (!supportFragmentManager.isStateSaved) {
+                supportFragmentManager.beginTransaction()
+                    .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+                    .replace(R.id.fragmentContainer, fragment)
+                    .commitAllowingStateLoss()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
     }
 
     fun setProfileIconVisible(visible: Boolean) {

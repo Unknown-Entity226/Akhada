@@ -30,4 +30,13 @@ interface AkhadaApiService {
         @Field("username") email: String,
         @Field("password") password: String
     ): Response<LoginResponse>
+
+    /**
+     * Searches for gyms based on location and filters.
+     * Maps to POST /api/v1/gyms/search on the FastAPI server.
+     */
+    @POST("/api/v1/gyms/search")
+    suspend fun searchGyms(
+        @Body request: GymSearchRequest
+    ): Response<List<GymResponseItem>>
 }

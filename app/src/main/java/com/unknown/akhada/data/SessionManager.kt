@@ -18,6 +18,13 @@ class SessionManager(context: Context) {
         private const val KEY_EMAIL = "user_email"
         private const val KEY_IMAGE_URI = "user_image_uri"
         private const val KEY_POINTS = "user_points"
+        private const val KEY_USER_ROLE = "user_role"
+        private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
+        
+        // Roles
+        const val ROLE_MEMBER = "member"
+        const val ROLE_TRAINER = "trainer"
+        const val ROLE_OWNER = "owner"
         
         // Mock fallbacks
         private const val MOCK_USERNAME = "Aarav Gupta"
@@ -26,6 +33,21 @@ class SessionManager(context: Context) {
         private const val MOCK_PHONE = "+91 9876543210"
         private const val MOCK_EMAIL = "aarav.gupta@akhada.com"
         private const val MOCK_POINTS = 450
+
+        // Test Credentials Registry
+        private val TEST_CREDENTIALS = mapOf(
+            "9625503693" to "member",
+            "9876543210" to "owner",
+            "1234567890" to "trainer"
+        )
+    }
+
+    /**
+     * Mock validation for testing credentials.
+     */
+    fun validateTestCredentials(phone: String, password: String): String? {
+        val expectedPassword = TEST_CREDENTIALS[phone]
+        return if (expectedPassword == password) expectedPassword else null
     }
 
     fun isLoggedIn(): Boolean {
@@ -92,6 +114,22 @@ class SessionManager(context: Context) {
 
     fun getPoints(): Int {
         return prefs.getInt(KEY_POINTS, MOCK_POINTS)
+    }
+
+    fun setUserRole(role: String) {
+        prefs.edit { putString(KEY_USER_ROLE, role) }
+    }
+
+    fun getUserRole(): String? {
+        return prefs.getString(KEY_USER_ROLE, null)
+    }
+
+    fun setOnboardingComplete(complete: Boolean) {
+        prefs.edit { putBoolean(KEY_ONBOARDING_COMPLETE, complete) }
+    }
+
+    fun isOnboardingComplete(): Boolean {
+        return prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
     }
 
     fun clearSession() {

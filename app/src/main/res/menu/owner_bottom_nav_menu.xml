@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_owner_gym"
+        android:icon="@drawable/ic_gym"
+        android:title="My Gym" />
+    <item
+        android:id="@+id/nav_owner_trainers"
+        android:icon="@drawable/ic_trainers"
+        android:title="Trainers" />
+    <item
+        android:id="@+id/nav_owner_people"
+        android:icon="@drawable/ic_people"
+        android:title="Members" />
+    <item
+        android:id="@+id/nav_owner_complaints"
+        android:icon="@drawable/ic_chat"
+        android:title="Complaints" />
+    <item
+        android:id="@+id/nav_owner_settings"
+        android:icon="@drawable/ic_settings"
+        android:title="Settings" />
+</menu>
