@@ -21,6 +21,8 @@ class ProfileFragment : Fragment() {
     private lateinit var sessionManager: SessionManager
     private lateinit var tvName: TextView
     private lateinit var ivAvatar: ShapeableImageView
+    private lateinit var tvGym: TextView
+    private lateinit var tvFitnessLevel: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -36,6 +38,8 @@ class ProfileFragment : Fragment() {
         graphView = view.findViewById(R.id.graphCanvas)
         tvName = view.findViewById(R.id.tvProfileName)
         ivAvatar = view.findViewById(R.id.ivProfileAvatar)
+        tvGym = view.findViewById(R.id.tvProfileGym)
+        tvFitnessLevel = view.findViewById(R.id.tvProfileFitnessLevel)
         
         setupGraphFilter(view)
 
@@ -60,6 +64,13 @@ class ProfileFragment : Fragment() {
 
     private fun refreshProfileData() {
         tvName.text = sessionManager.getUsername()
+        
+        // Correction 4: Dynamic Gym Label Conditional Mapping
+        val gymName = sessionManager.getJoinedGymName() ?: "No Gym Joined yet"
+        tvGym.text = gymName
+
+        tvFitnessLevel.text = sessionManager.getFitnessLevel()
+
         sessionManager.getImageUri()?.let {
             ivAvatar.setImageURI(it.toUri())
         }
@@ -95,7 +106,7 @@ class ProfileFragment : Fragment() {
             getString(R.string.filter_this_week) -> {
                 Pair(
                     FloatArray(7) { (Random.nextFloat() * 4) + 1 },
-                    arrayOf("M", "T", "W", "T", "F", "S", "S")
+                    arrayOf("M", "T", "W", "T", "F", "S", "S"),
                 )
             }
             getString(R.string.filter_this_month) -> {

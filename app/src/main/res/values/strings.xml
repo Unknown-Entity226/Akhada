@@ -158,8 +158,11 @@
     <string name="hint_gym_id">Corporate Gym Identity</string>
     <string name="hint_merchant_upi">Merchant UPI Address</string>
     <string name="btn_init_corporate">Initialize Corporate Platform</string>
+    <string name="btn_create_account">Create Account</string>
 
     <!-- Error & Status -->
     <string name="error_map_init">Map Initialization Failed</string>
     <string name="status_location_synced">Location synchronized natively</string>
+    <string name="error_maps_key_missing">Map unavailable. Please check configuration.</string>
+    <string name="btn_retry_map">Retry</string>
 </resources>

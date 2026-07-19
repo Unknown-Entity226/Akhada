@@ -16,12 +16,14 @@ class TrainerVerificationFragment : Fragment() {
 
     private var selectedFileUri: Uri? = null
     private lateinit var tvFileName: TextView
+    private lateinit var sessionManager: SessionManager
 
     private val getPdf = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             selectedFileUri = it
             tvFileName.text = it.lastPathSegment ?: "Document selected"
             tvFileName.setTextColor(android.graphics.Color.WHITE)
+            sessionManager.setTrainerCertUri(it.toString())
         }
     }
 
@@ -29,6 +31,7 @@ class TrainerVerificationFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        sessionManager = SessionManager(requireContext())
         return inflater.inflate(R.layout.fragment_trainer_verification, container, false)
     }
 
@@ -38,12 +41,14 @@ class TrainerVerificationFragment : Fragment() {
         tvFileName = view.findViewById(R.id.tvFileName)
         val btnUpload = view.findViewById<Button>(R.id.btnUploadPdf)
         val btnSubmit = view.findViewById<Button>(R.id.btnSubmitTrainer)
+        val etTargetGym = view.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.etTargetGym)
         
         btnUpload.setOnClickListener {
             getPdf.launch("application/pdf")
         }
         
         btnSubmit.setOnClickListener {
+            sessionManager.setTrainerTargetGym(etTargetGym.text.toString())
             AlertDialog.Builder(requireContext(), androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert)
                 .setTitle("Verification Dispatched")
                 .setMessage("Request dispatched to Gym Owner for authorization review.")

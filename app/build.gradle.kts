@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -7,6 +10,15 @@ android {
     namespace = "com.unknown.akhada"
     compileSdk = 37
 
+    val localProperties = Properties()
+    val localPropertiesFile = rootProject.file("local.properties")
+    if (localPropertiesFile.exists()) {
+        localProperties.load(FileInputStream(localPropertiesFile))
+    }
+
+    val mapsApiKey = localProperties.getProperty("MAPS_API_KEY") ?: "your_google_maps_api_key_here"
+    val apiBaseUrl = localProperties.getProperty("BASE_URL") ?: "http://10.0.2.2:8000"
+
     defaultConfig {
         applicationId = "com.unknown.akhada"
         minSdk = 24
@@ -15,6 +27,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey
+        buildConfigField("String", "BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
@@ -30,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -72,4 +88,5 @@ dependencies {
 
     // Google Maps SDK
     implementation(libs.play.services.maps)
+    implementation(libs.play.services.location)
 }

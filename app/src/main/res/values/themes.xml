@@ -3,15 +3,21 @@
     <!-- Base application theme. -->
     <style name="Theme.Akhada" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <!-- Primary brand color. -->
-        <item name="colorPrimary">#BB86FC</item>
-        <item name="colorPrimaryVariant">#3700B3</item>
-        <item name="colorOnPrimary">#000000</item>
+        <item name="colorPrimary">@color/athletic_blue</item>
+        <item name="colorPrimaryVariant">#1A73E8</item>
+        <item name="colorOnPrimary">@color/white</item>
         <!-- Secondary brand color. -->
-        <item name="colorSecondary">#03DAC6</item>
-        <item name="colorSecondaryVariant">#03DAC6</item>
-        <item name="colorOnSecondary">#000000</item>
+        <item name="colorSecondary">@color/white</item>
+        <item name="colorSecondaryVariant">@color/white</item>
+        <item name="colorOnSecondary">@color/black</item>
+
+        <!-- Background colors -->
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:colorBackground">@color/black</item>
+
         <!-- Status bar color. -->
-        <item name="android:statusBarColor">#121212</item>
+        <item name="android:statusBarColor">@color/black</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="CircleImage">

@@ -9,13 +9,13 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.android.material.textfield.TextInputEditText
-import com.unknown.akhada.data.SessionManager
 
 class LoginFragment : Fragment() {
 
     override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?,
     ): View? {
         return inflater.inflate(R.layout.fragment_login, container, false)
     }
@@ -23,42 +23,57 @@ class LoginFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         
-        val etPhone = view.findViewById<TextInputEditText>(R.id.etPhone)
+        val etName = view.findViewById<TextInputEditText>(R.id.etName)
+        val etEmail = view.findViewById<TextInputEditText>(R.id.etEmail)
         val etPassword = view.findViewById<TextInputEditText>(R.id.etPassword)
         val etOtp = view.findViewById<TextInputEditText>(R.id.etOtp)
         val layoutOtp = view.findViewById<LinearLayout>(R.id.layoutOtp)
         val btnSendOtp = view.findViewById<Button>(R.id.btnSendOtp)
         val btnSubmitOtp = view.findViewById<Button>(R.id.btnSubmitOtp)
-        
-        val sessionManager = SessionManager(requireContext())
 
         btnSendOtp.setOnClickListener {
-            val phone = etPhone.text.toString()
-            val pass = etPassword.text.toString()
-            
-            if (phone.isNotEmpty() && pass.isNotEmpty()) {
-                val role = sessionManager.validateTestCredentials(phone, pass)
-                if (role != null) {
+            try {
+                val name = etName.text.toString().trim()
+                val email = etEmail.text.toString().trim()
+                val pass = etPassword.text.toString().trim()
+                
+                // Overhaul: Login requires Name, Email, and Password to match UserLogin Pydantic schema
+                if (name.isNotEmpty() && email.isNotEmpty() && pass.isNotEmpty()) {
                     layoutOtp.visibility = View.VISIBLE
                     btnSendOtp.visibility = View.GONE
                     Toast.makeText(requireContext(), "OTP Sent: 1234", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(requireContext(), "Invalid Credentials", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Please fill Name, Email, and Password", Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                Toast.makeText(requireContext(), "Fill phone and password", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(requireContext(), "Error initializing auth state", Toast.LENGTH_SHORT).show()
+            }
+        }
+        
+        view.findViewById<Button>(R.id.btnSwitchToSignup).setOnClickListener {
+            try {
+                (activity as? LoginActivity)?.replaceFragment(SignUpFragment())
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
         
         btnSubmitOtp.setOnClickListener {
-            if (etOtp.text.toString() == "1234") {
-                val phone = etPhone.text.toString()
-                val pass = etPassword.text.toString()
-                val role = sessionManager.validateTestCredentials(phone, pass)!!
-                
-                (activity as? LoginActivity)?.completeOnboarding(role)
-            } else {
-                Toast.makeText(requireContext(), "Invalid OTP", Toast.LENGTH_SHORT).show()
+            try {
+                if (etOtp.text.toString() == "1234") {
+                    val name = etName.text.toString().trim()
+                    val email = etEmail.text.toString().trim()
+                    val pass = etPassword.text.toString().trim()
+                    
+                    // Dispatch to Activity Controller for Network Execution
+                    (activity as? LoginActivity)?.performLogin(name, email, pass)
+                } else {
+                    Toast.makeText(requireContext(), "Invalid OTP Security Code", Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(requireContext(), "Session caching failure", Toast.LENGTH_SHORT).show()
             }
         }
     }

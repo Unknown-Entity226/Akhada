@@ -39,21 +39,21 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/tilPhone"
+        android:id="@+id/tilEmail"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:hint="@string/hint_phone"
+        android:hint="Email Address"
         android:textColorHint="#757575"
         app:boxStrokeColor="#1A73E8"
         app:hintTextColor="#1A73E8"
         app:layout_constraintTop_toBottomOf="@id/tilName">
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etPhone"
+            android:id="@+id/etEmail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="phone"
+            android:inputType="textEmailAddress"
             android:textColor="#FFFFFF" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -67,7 +67,7 @@
         android:textColorHint="#757575"
         app:boxStrokeColor="#1A73E8"
         app:hintTextColor="#1A73E8"
-        app:layout_constraintTop_toBottomOf="@id/tilPhone">
+        app:layout_constraintTop_toBottomOf="@id/tilEmail">
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
@@ -100,6 +100,15 @@
         app:layout_constraintTop_toBottomOf="@id/btnSendOtp"
         tools:visibility="visible">
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Verification Code"
+            android:textColor="#BDBDBD"
+            android:textSize="14sp"
+            android:layout_marginBottom="16dp" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilOtp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -118,15 +127,16 @@
                 android:inputType="number"
                 android:maxLength="4"
                 android:textColor="#FFFFFF"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.2" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSubmitOtp"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="32dp"
             android:backgroundTint="#1A73E8"
             android:text="@string/btn_submit"
             android:textAllCaps="false"
@@ -135,5 +145,18 @@
             app:cornerRadius="12dp" />
 
     </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSwitchToSignup"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="New user? Sign Up"
+        android:textAllCaps="false"
+        android:textColor="#1A73E8"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/layoutOtp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

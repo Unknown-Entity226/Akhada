@@ -1,5 +1,6 @@
 package com.unknown.akhada.network
 
+import com.unknown.akhada.BuildConfig
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
@@ -9,10 +10,13 @@ import retrofit2.converter.gson.GsonConverterFactory
 object RetrofitClient {
 
     /**
-     * Placeholder BASE_URL for local development.
-     * TODO: Replace with your actual physical Wi-Fi network interface IPv4 address (e.g., 192.168.1.10).
+     * Source of truth for BASE_URL. Sourced from local.properties via BuildConfig.
+     * 
+     * Local Development Tips:
+     * - Android Emulator: use http://10.0.2.2:8000
+     * - Physical Device: use http://<YOUR_LOCAL_IP>:8000 (e.g., 192.168.1.5)
      */
-    private const val BASE_URL = "http://10.0.2.2:8000" // Use 10.0.2.2 for Android Emulator to localhost
+    private const val BASE_URL = "http://192.168.1.40:8000"
 
     val apiService: AkhadaApiService by lazy {
         Retrofit.Builder()

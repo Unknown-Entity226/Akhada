@@ -52,16 +52,24 @@ class HomeFragment : Fragment() {
         if (sessionManager.isLoggedIn()) {
             layoutUnauth.visibility = View.GONE
             layoutAuth.visibility = View.VISIBLE
+            
+            // Correction 3: Initialize Fresh Account States (Hide containers if fresh)
+            if (sessionManager.getWorkoutsCount() == 0) {
+                view.findViewById<View>(R.id.cardLastWorkout)?.visibility = View.GONE
+                view.findViewById<View>(R.id.cardRecommendation)?.visibility = View.GONE
+            } else {
+                view.findViewById<View>(R.id.cardLastWorkout)?.visibility = View.VISIBLE
+                view.findViewById<View>(R.id.cardRecommendation)?.visibility = View.VISIBLE
+            }
+
             populateDashboard(view)
         } else {
             layoutUnauth.visibility = View.VISIBLE
             layoutAuth.visibility = View.GONE
             
             view.findViewById<View>(R.id.btnLoginSignup).setOnClickListener {
-                // For demonstration, toggle mock login and refresh UI
-                sessionManager.toggleMockLogin(enable = true)
-                setupUI(view)
-                // In a real app: findNavController().navigate(R.id.loginFragment)
+                val intent = android.content.Intent(requireContext(), LoginActivity::class.java)
+                startActivity(intent)
             }
         }
 

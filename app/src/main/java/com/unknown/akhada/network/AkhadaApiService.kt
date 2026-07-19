@@ -2,41 +2,52 @@ package com.unknown.akhada.network
 
 import retrofit2.Response
 import retrofit2.http.Body
-import retrofit2.http.Field
-import retrofit2.http.FormUrlEncoded
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 /**
- * Retrofit interface for Akhada authentication and user management.
+ * Retrofit interface for Akhada authentication and gym management.
  */
 interface AkhadaApiService {
 
     /**
-     * Registers a new user.
-     * Maps to POST /auth/register on the FastAPI server.
+     * Registers a new user with consolidated Pydantic alignment.
+     * Target: POST /auth/register
      */
     @POST("/auth/register")
     suspend fun registerUser(
-        @Body request: UserCreateRequest,
+        @Body request: UserRegisterRequest,
     ): Response<RegisterResponse>
 
     /**
-     * Authenticates a user and returns an access token.
-     * Maps to POST /auth/login (Form URL Encoded) on the FastAPI server.
+     * Authenticates a user based on the UserLogin schema (JSON Body).
+     * Target: POST /auth/login
      */
-    @FormUrlEncoded
     @POST("/auth/login")
     suspend fun loginUser(
-        @Field("username") email: String,
-        @Field("password") password: String
+        @Body request: UserLoginRequest,
     ): Response<LoginResponse>
 
     /**
+     * Retrieves the current authenticated user's profile.
+     * Target: GET /users/me
+     */
+    @GET("/users/me")
+    suspend fun getCurrentUser(): Response<UserProfileResponse>
+
+    /**
      * Searches for gyms based on location and filters.
-     * Maps to POST /api/v1/gyms/search on the FastAPI server.
      */
     @POST("/api/v1/gyms/search")
     suspend fun searchGyms(
         @Body request: GymSearchRequest
     ): Response<List<GymResponseItem>>
+
+    /**
+     * Enhanced gym discovery with rich filtering.
+     */
+    @POST("/gym-discovery/search")
+    suspend fun discoverGyms(
+        @Body request: GymDiscoveryRequest
+    ): Response<GymDiscoveryResponse>
 }

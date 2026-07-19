@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
                 R.id.nav_owner_gym -> {
-                    // replaceFragment(OwnerGymFragment()) // To be implemented
+                    replaceFragment(OwnerGymFragment())
                     true
                 }
                 R.id.nav_owner_trainers -> {

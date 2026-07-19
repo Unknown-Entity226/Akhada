@@ -20,11 +20,13 @@ class AuthEntryFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         
         view.findViewById<Button>(R.id.btnLoginSignup).setOnClickListener {
-            // Show a simple choice or just default to SignUp for this extended wizard flow
-            (activity as? LoginActivity)?.replaceFragment(SignUpFragment())
+            try {
+                (activity as? LoginActivity)?.replaceFragment(LoginFragment())
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
         
-        // Let's add a way to reach Login specifically if needed, 
-        // but the task asks for Screen 1 to have "Login / SignUp"
+        // Google Auth button is a placeholder layout, no listener needed for now
     }
 }
