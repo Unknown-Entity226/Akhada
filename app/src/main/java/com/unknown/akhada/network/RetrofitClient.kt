@@ -25,4 +25,12 @@ object RetrofitClient {
             .build()
             .create(AkhadaApiService::class.java)
     }
+
+    val discoveryApiService: GymDiscoveryApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(GymDiscoveryApiService::class.java)
+    }
 }

@@ -1,293 +1,288 @@
 package com.unknown.akhada
 
+import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
-import com.google.gson.Gson
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.unknown.akhada.network.GymDiscoveryFilters
 import com.unknown.akhada.network.GymDiscoveryRequest
 import com.unknown.akhada.network.GymDiscoveryResult
-import com.unknown.akhada.network.RateLimitResponse
 import com.unknown.akhada.network.RetrofitClient
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withContext
 
 /**
- * Fragment responsible for gym discovery using Google Maps and FastAPI backend.
- * Implements strict type-safe network contracts, custom HTTP 429 cooldown loops,
- * and source-based dynamic marker rendering.
+ * Enhanced Gym Discovery Fragment with Search, Chips, and BottomSheet.
  */
-class GymDiscoveryFragment : Fragment(), OnMapReadyCallback {
+class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerClickListener {
 
-    private var googleMap: GoogleMap? = null
+    private var mMap: GoogleMap? = null
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
     private lateinit var loadingOverlay: View
-    private lateinit var tvLoadingStatus: TextView
-    private lateinit var mapContainer: View
-    private lateinit var mapErrorState: View
-    private lateinit var btnRefresh: View
+    private lateinit var bottomSheetBehavior: BottomSheetBehavior<View>
     private lateinit var etGymSearch: EditText
-    private lateinit var trainerSpinner: Spinner
-    private lateinit var priceSpinner: Spinner
-    private lateinit var equipmentSpinner: Spinner
     
-    private val currentFilters = mutableMapOf<String, String>()
-    private var mapTimeoutJob: Job? = null
-    private var isCooldownActive = false
-    
-    // Default location (e.g., Delhi)
-    private val defaultLatLng = LatLng(28.6139, 77.2090)
+    // BottomSheet Views
+    private lateinit var tvBsGymName: TextView
+    private lateinit var tvBsGymAddress: TextView
+    private lateinit var tvBsRating: TextView
+    private lateinit var tvBsPrice: TextView
+    private lateinit var chipBsLoad: Chip
+
+    private val fallbackLatLng = LatLng(28.6139, 77.2090)
+    private var lastUserLatLng: LatLng? = null
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) startMapProcess()
+        else Toast.makeText(requireContext(), "Location access is required.", Toast.LENGTH_LONG).show()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View? {
         return inflater.inflate(R.layout.fragment_gym_discovery, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        loadingOverlay = view.findViewById(R.id.discoveryLoading)
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
         
-        loadingOverlay = view.findViewById(R.id.loading_overlay)
-        tvLoadingStatus = view.findViewById(R.id.tvLoadingStatus)
-        mapContainer = view.findViewById(R.id.map_container)
-        mapErrorState = view.findViewById(R.id.map_error_state)
-        btnRefresh = view.findViewById(R.id.btnRefreshGyms)
         etGymSearch = view.findViewById(R.id.etGymSearch)
-        trainerSpinner = view.findViewById(R.id.spinnerTrainerLoad)
-        priceSpinner = view.findViewById(R.id.spinnerPriceTier)
-        equipmentSpinner = view.findViewById(R.id.spinnerEquipment)
-        
-        setupFilterSpinners()
-        
-        btnRefresh.setOnClickListener {
-            loadFilteredGyms(defaultLatLng.latitude, defaultLatLng.longitude)
+        tvBsGymName = view.findViewById(R.id.tvBsGymName)
+        tvBsGymAddress = view.findViewById(R.id.tvBsGymAddress)
+        tvBsRating = view.findViewById(R.id.tvBsRating)
+        tvBsPrice = view.findViewById(R.id.tvBsPrice)
+        chipBsLoad = view.findViewById(R.id.chipBsLoad)
+
+        val bottomSheet = view.findViewById<View>(R.id.bottomSheetGymDetails)
+        bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet)
+        bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+
+        view.findViewById<View>(R.id.btnViewGym).setOnClickListener {
+            Toast.makeText(requireContext(), "Opening Gym Protocol Hub...", Toast.LENGTH_SHORT).show()
         }
-        
-        view.findViewById<View>(R.id.btnRetryMap).setOnClickListener {
-            initializeMap()
+
+        setupSearchAndFilters(view)
+
+        view.findViewById<View>(R.id.btnRefreshGyms).setOnClickListener {
+            triggerSearch()
         }
-        
-        initializeMap()
+
+        checkPermissionsAndStart()
     }
 
-    private fun initializeMap() {
-        mapErrorState.visibility = View.GONE
-        mapContainer.visibility = View.VISIBLE
-        setControlsEnabled(true)
-        
-        val apiKey = try {
-            val appInfo = requireContext().packageManager
-                .getApplicationInfo(requireContext().packageName, PackageManager.GET_META_DATA)
-            appInfo.metaData?.getString("com.google.android.geo.API_KEY")
-        } catch (@Suppress("unused") e: Exception) {
-            null
+    private fun setupSearchAndFilters(view: View) {
+        etGymSearch.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                triggerSearch()
+                true
+            } else false
         }
 
-        if (apiKey.isNullOrEmpty() || apiKey == "your_google_maps_api_key_here") {
-            showMapError()
-            return
+        val chipGroup = view.findViewById<ChipGroup>(R.id.chipGroupFilters)
+        chipGroup.setOnCheckedStateChangeListener { _, _ ->
+            triggerSearch()
         }
+    }
+
+    private fun triggerSearch() {
+        if (mMap == null) return
+        
+        if (lastUserLatLng != null) {
+            fetchNearbyGyms(lastUserLatLng!!)
+        } else {
+            dispatchDiscoverySequence()
+        }
+    }
+
+    private fun checkPermissionsAndStart() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
+            == PackageManager.PERMISSION_GRANTED) {
+            startMapProcess()
+        } else {
+            requestPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    private fun startMapProcess() {
+        val mapFragment = childFragmentManager.findFragmentById(R.id.google_map) as? SupportMapFragment
+        mapFragment?.getMapAsync(this)
+    }
+
+    override fun onMapReady(googleMap: GoogleMap) {
+        mMap = googleMap
+        mMap?.setOnMarkerClickListener(this)
+        
+        // Visual Detailing: Controls and UI settings
+        mMap?.uiSettings?.isZoomControlsEnabled = true
+        mMap?.uiSettings?.isCompassEnabled = true
+        mMap?.uiSettings?.isMapToolbarEnabled = false
 
         try {
-            val mapFragment = childFragmentManager.findFragmentById(R.id.map_container) as? SupportMapFragment
-                ?: SupportMapFragment.newInstance().also {
-                    childFragmentManager.beginTransaction()
-                        .replace(R.id.map_container, it)
-                        .commitAllowingStateLoss()
-                }
-            
-            mapTimeoutJob?.cancel()
-            mapTimeoutJob = viewLifecycleOwner.lifecycleScope.launch {
-                delay(10.seconds)
-                if (googleMap == null) showMapError()
-            }
-            
-            mapFragment.getMapAsync(this)
-        } catch (@Suppress("unused") e: Exception) {
-            showMapError()
+            mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(requireContext(), R.raw.map_style_dark))
+        } catch (_: Exception) {}
+
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
+            == PackageManager.PERMISSION_GRANTED) {
+            mMap?.isMyLocationEnabled = true
+        }
+
+        dispatchDiscoverySequence()
+    }
+
+    private fun dispatchDiscoverySequence() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
+            != PackageManager.PERMISSION_GRANTED) return
+
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+            val userPos = if (location != null) LatLng(location.latitude, location.longitude) else fallbackLatLng
+            lastUserLatLng = userPos
+            fetchNearbyGyms(userPos)
         }
     }
 
-    private fun showMapError() {
-        mapContainer.visibility = View.GONE
-        mapErrorState.visibility = View.VISIBLE
-        setControlsEnabled(false)
-        loadingOverlay.visibility = View.GONE
-    }
-
-    private fun setControlsEnabled(enabled: Boolean) {
-        btnRefresh.isEnabled = enabled
-        trainerSpinner.isEnabled = enabled
-        priceSpinner.isEnabled = enabled
-        equipmentSpinner.isEnabled = enabled
-        etGymSearch.isEnabled = enabled
-    }
-
-    override fun onMapReady(map: GoogleMap) {
-        mapTimeoutJob?.cancel()
-        googleMap = map
-        googleMap?.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLatLng, 12f))
-        loadFilteredGyms(defaultLatLng.latitude, defaultLatLng.longitude)
-    }
-
-    private fun setupFilterSpinners() {
-        val trainerOptions = arrayOf("All Loads", "Low", "Moderate", "Active")
-        val priceOptions = arrayOf("All Prices", "Budget", "Mid-Tier", "Elite")
-        val equipmentOptions = arrayOf("All Equip", "Strength", "Cardio", "Functional")
-
-        val trainerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, trainerOptions)
-        val priceAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, priceOptions)
-        val equipmentAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, equipmentOptions)
-
-        trainerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        priceAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        equipmentAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-
-        trainerSpinner.adapter = trainerAdapter
-        priceSpinner.adapter = priceAdapter
-        equipmentSpinner.adapter = equipmentAdapter
-
-        val listener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) {
-                val selected = parent?.getItemAtPosition(position).toString()
-                val key = when (parent?.id) {
-                    R.id.spinnerTrainerLoad -> "trainer_load"
-                    R.id.spinnerPriceTier -> "price_tier"
-                    R.id.spinnerEquipment -> "equipment"
-                    else -> ""
-                }
-                
-                if (selected.contains("All")) currentFilters.remove(key) 
-                else currentFilters[key] = selected.lowercase()
-                
-                loadFilteredGyms(defaultLatLng.latitude, defaultLatLng.longitude)
+    private fun fetchNearbyGyms(coords: LatLng) {
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) { 
+                loadingOverlay.visibility = View.VISIBLE 
+                bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
             }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
 
-        trainerSpinner.onItemSelectedListener = listener
-        priceSpinner.onItemSelectedListener = listener
-        equipmentSpinner.onItemSelectedListener = listener
-    }
-
-    /**
-     * Triggers the network request to fetch gyms.
-     * Implements the Step 3 custom HTTP 429 Rate Limit Cooldown loop.
-     */
-    private fun loadFilteredGyms(lat: Double, lng: Double) {
-        if (googleMap == null || isCooldownActive) return
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            loadingOverlay.visibility = View.VISIBLE
-            tvLoadingStatus.text = "Optimizing Discovery Route..."
-            
             try {
-                val filters = GymDiscoveryFilters(
-                    price_tiers = currentFilters["price_tier"]?.let { listOf(it) },
-                    trainer_loads = currentFilters["trainer_load"]?.let { listOf(it) },
-                    equipment = currentFilters["equipment"]?.let { listOf(it) }
-                )
-                val request = GymDiscoveryRequest(lat, lng, filters = filters)
+                // Section 2: Assemble updated GymDiscoveryFilters
+                val filters = assembleFilters()
+                val searchQuery = etGymSearch.text.toString().trim().ifEmpty { null }
                 
-                val response = RetrofitClient.apiService.discoverGyms(request)
+                val request = GymDiscoveryRequest(
+                    latitude = coords.latitude,
+                    longitude = coords.longitude,
+                    radius_km = 5.0,
+                    query = searchQuery,
+                    filters = filters
+                )
+                
+                val response = RetrofitClient.discoveryApiService.searchNearbyGyms(request)
 
-                if (response.isSuccessful && response.body() != null) {
-                    handleGymResults(response.body()!!.results)
-                } else if (response.code() == 429) {
-                    // Step 3: Parse 429 and Enter Cooldown Loop
-                    handleRateLimit(response.errorBody()?.string())
-                } else {
-                    Toast.makeText(requireContext(), "Discovery Error: ${response.code()}", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: Exception) {
-                Toast.makeText(requireContext(), "Backend Unreachable: ${e.message}", Toast.LENGTH_SHORT).show()
-            } finally {
-                if (!isCooldownActive) {
+                withContext(Dispatchers.Main) {
                     loadingOverlay.visibility = View.GONE
+                    if (response.isSuccessful && response.body() != null) {
+                        renderMarkers(response.body()!!.results, coords)
+                    } else {
+                        Toast.makeText(requireContext(), "Search Failed: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    loadingOverlay.visibility = View.GONE
+                    Toast.makeText(requireContext(), "Backend Unreachable", Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
-    private suspend fun handleRateLimit(errorJson: String?) {
-        isCooldownActive = true
-        setControlsEnabled(false)
-        
-        val cooldownSeconds = try {
-            val limit = Gson().fromJson(errorJson, RateLimitResponse::class.java)
-            limit.cooldown_seconds
-        } catch (@Suppress("unused") e: Exception) {
-            3 // Default as per requirements
-        }
+    private fun assembleFilters(): GymDiscoveryFilters {
+        val priceTiers = mutableListOf<String>()
+        if (view?.findViewById<Chip>(R.id.chipBudget)?.isChecked == true) priceTiers.add("budget")
+        if (view?.findViewById<Chip>(R.id.chipStandard)?.isChecked == true) priceTiers.add("standard")
+        if (view?.findViewById<Chip>(R.id.chipPremium)?.isChecked == true) priceTiers.add("premium")
 
-        // Overlay Cooldown Screen State
-        for (i in cooldownSeconds downTo 1) {
-            tvLoadingStatus.text = "Rate Limited: Cooling down ($i s)"
-            delay(1.seconds)
-        }
+        val loads = mutableListOf<String>()
+        if (view?.findViewById<Chip>(R.id.chipLightLoad)?.isChecked == true) loads.add("light")
+        if (view?.findViewById<Chip>(R.id.chipBalancedLoad)?.isChecked == true) loads.add("balanced")
+
+        val openNow = view?.findViewById<Chip>(R.id.chipOpenNow)?.isChecked == true
         
-        isCooldownActive = false
-        setControlsEnabled(true)
-        loadingOverlay.visibility = View.GONE
-        
-        // Step 3: Automatic Re-fire
-        loadFilteredGyms(defaultLatLng.latitude, defaultLatLng.longitude)
+        var gender: String? = null
+        if (view?.findViewById<Chip>(R.id.chipMenOnly)?.isChecked == true) gender = "men"
+        if (view?.findViewById<Chip>(R.id.chipWomenOnly)?.isChecked == true) gender = "women"
+
+        return GymDiscoveryFilters(
+            price_tiers = if (priceTiers.isEmpty()) null else priceTiers,
+            trainer_loads = if (loads.isEmpty()) null else loads,
+            open_now = if (openNow) true else null,
+            gender = gender
+        )
     }
 
-    /**
-     * Step 4: Dynamic Marker Rendering and Custom Badges.
-     */
-    private fun handleGymResults(gyms: List<GymDiscoveryResult>) {
-        googleMap?.clear()
+    private fun renderMarkers(results: List<GymDiscoveryResult>, userPos: LatLng) {
+        mMap?.clear()
         
-        gyms.forEach { gym ->
-            val position = LatLng(gym.latitude, gym.longitude)
-            val markerOptions = MarkerOptions().position(position).title(gym.gym_name)
+        results.forEach { gym ->
+            val pos = LatLng(gym.latitude, gym.longitude)
+            val options = MarkerOptions().position(pos).title(gym.gymName)
 
             when (gym.source) {
                 "merged", "postgresql" -> {
-                    // Verified Database Gyms: Athletic Blue Marker
-                    markerOptions.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE))
-                    markerOptions.snippet("Price: ₹${gym.monthly_fee ?: "N/A"}/mo | Load: ${gym.trainer_load ?: "N/A"}")
+                    options.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE))
                 }
-                "google_places" -> {
-                    // Public Listings: Subtle Gray Marker
-                    markerOptions.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_CYAN)) // Gray default not natively vivid, Cyan as proxy or custom color
-                    markerOptions.snippet("Google Rating: ★ ${gym.google_rating ?: "N/A"}")
+                else -> {
+                    options.icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET))
                 }
             }
-            
-            googleMap?.addMarker(markerOptions)
+            val marker = mMap?.addMarker(options)
+            marker?.tag = gym
         }
-        
-        if (gyms.isEmpty()) {
-            Toast.makeText(requireContext(), "No gyms found matching filters", Toast.LENGTH_SHORT).show()
-        }
+
+        mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(userPos, 13f))
     }
 
-    override fun onDestroyView() {
-        mapTimeoutJob?.cancel()
-        super.onDestroyView()
+    override fun onMarkerClick(marker: Marker): Boolean {
+        // Step 2: Crash-Proof Click Listener Logic
+        val gym = marker.tag as? GymDiscoveryResult
+        if (gym == null) {
+            // Fallback: If tag is missing, consume click and prevent crash
+            return false
+        }
+        
+        try {
+            // Safe UI Binding with Null Fallbacks
+            tvBsGymName.text = gym.gymName
+            tvBsGymAddress.text = gym.address ?: "Address unavailable"
+            tvBsRating.text = if (gym.googleRating != null) "★ ${gym.googleRating}" else "No rating"
+            tvBsPrice.text = if (gym.monthlyFee != null) "₹${gym.monthlyFee}/mo" else "Contact for pricing"
+            chipBsLoad.text = if (gym.trainerLoad != null) "Load: ${gym.trainerLoad}" else "Load: N/A"
+            
+            // Expand BottomSheet safely
+            bottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
+            
+            // Move camera slightly above the clicked marker for better visibility
+            mMap?.animateCamera(CameraUpdateFactory.newLatLng(marker.position))
+            
+        } catch (e: Exception) {
+            android.util.Log.e("GymMapCrash", "Error expanding gym details", e)
+            Toast.makeText(requireContext(), gym.gymName, Toast.LENGTH_SHORT).show()
+        }
+        
+        return true // Return true to indicate we consumed the marker click event
     }
 }

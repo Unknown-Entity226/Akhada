@@ -10,12 +10,12 @@ class SessionManager(context: Context) {
     companion object {
         private const val PREF_NAME = "akhada_prefs"
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
-        private const val KEY_USERNAME = "username"
+        private const val KEY_FULL_NAME = "user_full_name" // Decoupled Name key
+        private const val KEY_EMAIL = "user_email"         // Decoupled Email key
         private const val KEY_TOKEN = "access_token"
         private const val KEY_AGE = "user_age"
         private const val KEY_GENDER = "user_gender"
         private const val KEY_PHONE = "user_phone"
-        private const val KEY_EMAIL = "user_email"
         private const val KEY_LOCATION = "user_location"
         private const val KEY_FITNESS_LEVEL = "user_fitness_level"
         private const val KEY_IMAGE_URI = "user_image_uri"
@@ -51,7 +51,7 @@ class SessionManager(context: Context) {
         private const val DEFAULT_UPI = "merchant@upi"
         private const val DEFAULT_POINTS = 0
 
-        // Test Credentials Registry (Preserved for legacy support)
+        // Test Credentials Registry
         private val TEST_CREDENTIALS = mapOf(
             "9625503693" to "member",
             "9876543210" to "owner",
@@ -61,7 +61,6 @@ class SessionManager(context: Context) {
 
     /**
      * Mock validation for testing credentials.
-     * Returns the associated role if valid.
      */
     fun validateTestCredentials(phone: String, password: String): String? {
         val expectedPass = TEST_CREDENTIALS[phone]
@@ -80,33 +79,47 @@ class SessionManager(context: Context) {
         return (prefs.getBoolean(KEY_IS_LOGGED_IN, false) || (prefs.getString(KEY_TOKEN, null) != null))
     }
 
-    fun saveLoginSession(username: String, token: String) {
+    /**
+     * Save basic login session metadata.
+     */
+    fun saveLoginSession(email: String, token: String) {
         prefs.edit {
             putBoolean(KEY_IS_LOGGED_IN, true)
-            putString(KEY_USERNAME, username)
+            putString(KEY_EMAIL, email)
             putString(KEY_TOKEN, token)
         }
     }
 
-    // --- Core Credentials ---
-
-    fun setUsername(username: String) {
-        prefs.edit { putString(KEY_USERNAME, username) }
+    /**
+     * Save complete user data bundle.
+     */
+    fun saveUserData(name: String, email: String, phone: String) {
+        prefs.edit {
+            putString(KEY_FULL_NAME, name)
+            putString(KEY_EMAIL, email)
+            putString(KEY_PHONE, phone)
+        }
     }
 
-    fun getUsername(): String = prefs.getString(KEY_USERNAME, DEFAULT_USERNAME) ?: DEFAULT_USERNAME
+    // --- Core Credentials (Explicitly Decoupled) ---
 
-    fun setPhone(phone: String) {
-        prefs.edit { putString(KEY_PHONE, phone) }
+    fun setUsername(name: String) {
+        prefs.edit { putString(KEY_FULL_NAME, name) }
     }
 
-    fun getPhone(): String = prefs.getString(KEY_PHONE, DEFAULT_PHONE) ?: DEFAULT_PHONE
+    fun getUsername(): String = prefs.getString(KEY_FULL_NAME, DEFAULT_USERNAME) ?: DEFAULT_USERNAME
 
     fun setEmail(email: String) {
         prefs.edit { putString(KEY_EMAIL, email) }
     }
 
     fun getEmail(): String = prefs.getString(KEY_EMAIL, DEFAULT_EMAIL) ?: DEFAULT_EMAIL
+
+    fun setPhone(phone: String) {
+        prefs.edit { putString(KEY_PHONE, phone) }
+    }
+
+    fun getPhone(): String = prefs.getString(KEY_PHONE, DEFAULT_PHONE) ?: DEFAULT_PHONE
 
     fun setUserRole(role: String) {
         prefs.edit { putString(KEY_USER_ROLE, role) }

@@ -22,29 +22,30 @@ data class GymDiscoveryRequest(
     @SerializedName("latitude") val latitude: Double,
     @SerializedName("longitude") val longitude: Double,
     @SerializedName("radius_km") val radius_km: Double = 5.0,
+    @SerializedName("query") val query: String? = null, // Added to support search bar
     @SerializedName("filters") val filters: GymDiscoveryFilters
 )
 
 /**
- * Individual gym result item.
+ * Individual gym result item mapped precisely to backend payload.
  */
 data class GymDiscoveryResult(
     @SerializedName("source") val source: String,
-    @SerializedName("gym_id") val gym_id: Int?,
-    @SerializedName("google_place_id") val google_place_id: String?,
-    @SerializedName("gym_name") val gym_name: String,
+    @SerializedName("gym_id") val gymId: Int?,
+    @SerializedName("google_place_id") val googlePlaceId: String?,
+    @SerializedName("gym_name") val gymName: String,
     @SerializedName("description") val description: String?,
     @SerializedName("address") val address: String?,
     @SerializedName("latitude") val latitude: Double,
     @SerializedName("longitude") val longitude: Double,
-    @SerializedName("distance_km") val distance_km: Double?,
-    @SerializedName("monthly_fee") val monthly_fee: Int?,
-    @SerializedName("price_tier") val price_tier: String?,
-    @SerializedName("trainer_count") val trainer_count: Int?,
-    @SerializedName("trainer_load") val trainer_load: String?,
+    @SerializedName("distance_km") val distanceKm: Double?,
+    @SerializedName("monthly_fee") val monthlyFee: Int?,
+    @SerializedName("price_tier") val priceTier: String?,
+    @SerializedName("trainer_count") val trainerCount: Int?,
+    @SerializedName("trainer_load") val trainerLoad: String?,
     @SerializedName("amenities") val amenities: List<String>,
-    @SerializedName("open_now") val open_now: Boolean?,
-    @SerializedName("google_rating") val google_rating: Double?
+    @SerializedName("open_now") val openNow: Boolean?,
+    @SerializedName("google_rating") val googleRating: Double?
 )
 
 /**
