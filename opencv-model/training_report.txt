@@ -1,0 +1,91 @@
+AKHADA FORM CLASSIFIER - TRAINING REPORT
+Dataset: SYNTHETIC bootstrap data (see generate_synthetic_dataset.py)
+Total rows: 42800
+
+============================================================
+EXERCISE: squat
+============================================================
+Train/test rows: 6000 / 2000
+Test accuracy: 0.7670
+Confusion matrix [[TN, FP], [FN, TP]] (0=bad_form, 1=good_form):
+[[661 439]
+ [ 27 873]]
+Classification report:
+              precision    recall  f1-score   support
+
+    bad_form       0.96      0.60      0.74      1100
+   good_form       0.67      0.97      0.79       900
+
+    accuracy                           0.77      2000
+   macro avg       0.81      0.79      0.76      2000
+weighted avg       0.83      0.77      0.76      2000
+
+Feature importances:
+    knee_ankle_ratio: 0.462
+    torso_angle: 0.455
+    primary_angle: 0.083
+
+============================================================
+EXERCISE: pushup
+============================================================
+Train/test rows: 4380 / 1460
+Test accuracy: 0.7329
+Confusion matrix [[TN, FP], [FN, TP]] (0=bad_form, 1=good_form):
+[[324 356]
+ [ 34 746]]
+Classification report:
+              precision    recall  f1-score   support
+
+    bad_form       0.91      0.48      0.62       680
+   good_form       0.68      0.96      0.79       780
+
+    accuracy                           0.73      1460
+   macro avg       0.79      0.72      0.71      1460
+weighted avg       0.78      0.73      0.71      1460
+
+Feature importances:
+    torso_angle: 0.781
+    primary_angle: 0.219
+
+============================================================
+EXERCISE: bicep_curl
+============================================================
+Train/test rows: 3720 / 1240
+Test accuracy: 0.7452
+Confusion matrix [[TN, FP], [FN, TP]] (0=bad_form, 1=good_form):
+[[279 301]
+ [ 15 645]]
+Classification report:
+              precision    recall  f1-score   support
+
+    bad_form       0.95      0.48      0.64       580
+   good_form       0.68      0.98      0.80       660
+
+    accuracy                           0.75      1240
+   macro avg       0.82      0.73      0.72      1240
+weighted avg       0.81      0.75      0.73      1240
+
+Feature importances:
+    torso_angle: 0.744
+    primary_angle: 0.256
+
+============================================================
+EXERCISE: plank
+============================================================
+Train/test rows: 18000 / 6000
+Test accuracy: 0.7732
+Confusion matrix [[TN, FP], [FN, TP]] (0=bad_form, 1=good_form):
+[[1707 1293]
+ [  68 2932]]
+Classification report:
+              precision    recall  f1-score   support
+
+    bad_form       0.96      0.57      0.71      3000
+   good_form       0.69      0.98      0.81      3000
+
+    accuracy                           0.77      6000
+   macro avg       0.83      0.77      0.76      6000
+weighted avg       0.83      0.77      0.76      6000
+
+Feature importances:
+    primary_angle: 1.000
