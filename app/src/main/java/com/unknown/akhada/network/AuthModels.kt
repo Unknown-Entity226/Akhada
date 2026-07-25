@@ -36,7 +36,19 @@ data class UserProfileResponse(
     @SerializedName("age") val age: Int,
     @SerializedName("gender") val gender: String,
     @SerializedName("role") val role: String,
+    @SerializedName("gym_id") val gymId: Int? = null,
     @SerializedName("created_at") val createdAt: String,
+)
+
+/**
+ * Data class for joining a gym.
+ */
+data class JoinGymRequest(
+    @SerializedName("user_id") val userId: Int,
+    @SerializedName("gym_id") val gymId: Int,
+    @SerializedName("start_date") val startDate: String,
+    @SerializedName("end_date") val endDate: String,
+    @SerializedName("status") val status: String = "active",
 )
 
 /**

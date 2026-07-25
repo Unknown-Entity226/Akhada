@@ -10,9 +10,12 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.imageview.ShapeableImageView
 import com.unknown.akhada.data.SessionManager
+import com.unknown.akhada.network.RetrofitClient
 import com.unknown.akhada.ui.WorkoutGraphView
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class ProfileFragment : Fragment() {
@@ -23,6 +26,10 @@ class ProfileFragment : Fragment() {
     private lateinit var ivAvatar: ShapeableImageView
     private lateinit var tvGym: TextView
     private lateinit var tvFitnessLevel: TextView
+    private lateinit var tvAge: TextView
+    private lateinit var tvGender: TextView
+    private lateinit var tvPhone: TextView
+    private lateinit var tvEmail: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,6 +47,10 @@ class ProfileFragment : Fragment() {
         ivAvatar = view.findViewById(R.id.ivProfileAvatar)
         tvGym = view.findViewById(R.id.tvProfileGym)
         tvFitnessLevel = view.findViewById(R.id.tvProfileFitnessLevel)
+        tvAge = view.findViewById(R.id.tvProfileAge)
+        tvGender = view.findViewById(R.id.tvProfileGender)
+        tvPhone = view.findViewById(R.id.tvProfilePhone)
+        tvEmail = view.findViewById(R.id.tvProfileEmail)
         
         setupGraphFilter(view)
 
@@ -54,7 +65,7 @@ class ProfileFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         (activity as? MainActivity)?.setProfileIconVisible(visible = false)
-        refreshProfileData()
+        fetchProfileFromServer()
     }
 
     override fun onPause() {
@@ -62,12 +73,38 @@ class ProfileFragment : Fragment() {
         (activity as? MainActivity)?.setProfileIconVisible(visible = true)
     }
 
-    private fun refreshProfileData() {
+    private fun fetchProfileFromServer() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val response = RetrofitClient.apiService.getCurrentUser()
+                if ((response.isSuccessful) && (response.body() != null)) {
+                    val profile = response.body()!!
+                    sessionManager.setUsername(profile.fullName)
+                    sessionManager.setEmail(profile.email)
+                    sessionManager.setPhone(profile.phoneNumber)
+                    sessionManager.setAge(profile.age.toString())
+                    sessionManager.setGender(profile.gender)
+                    sessionManager.setGymId(profile.gymId)
+                    sessionManager.setUserId(profile.id)
+                }
+            } catch (_: Exception) {}
+            updateProfileUI()
+        }
+    }
+
+    private fun updateProfileUI() {
         tvName.text = sessionManager.getUsername()
-        
-        // Correction 4: Dynamic Gym Label Conditional Mapping
-        val gymName = sessionManager.getJoinedGymName() ?: "No Gym Joined yet"
-        tvGym.text = gymName
+        tvEmail.text = getString(R.string.label_email_format, sessionManager.getEmail())
+        tvPhone.text = getString(R.string.label_phone_format, sessionManager.getPhone())
+        tvAge.text = getString(R.string.label_age_format, sessionManager.getAge())
+        tvGender.text = getString(R.string.label_gender_format, sessionManager.getGender())
+
+        val gymId = sessionManager.getGymId()
+        tvGym.text = if (gymId == null) {
+            getString(R.string.label_no_gym_joined)
+        } else {
+            getString(R.string.label_gym_id_format, gymId.toString())
+        }
 
         tvFitnessLevel.text = sessionManager.getFitnessLevel()
 
@@ -112,19 +149,19 @@ class ProfileFragment : Fragment() {
             getString(R.string.filter_this_month) -> {
                 Pair(
                     FloatArray(4) { (Random.nextFloat() * 15) + 5 },
-                    arrayOf("W1", "W2", "W3", "W4")
+                    arrayOf("W1", "W2", "W3", "W4"),
                 )
             }
             getString(R.string.filter_last_month) -> {
                 Pair(
                     FloatArray(4) { (Random.nextFloat() * 15) + 5 },
-                    arrayOf("W1", "W2", "W3", "W4")
+                    arrayOf("W1", "W2", "W3", "W4"),
                 )
             }
             getString(R.string.filter_last_3_months) -> {
                 Pair(
                     FloatArray(3) { (Random.nextFloat() * 50) + 20 },
-                    arrayOf("M1", "M2", "M3")
+                    arrayOf("M1", "M2", "M3"),
                 )
             }
             getString(R.string.filter_last_year) -> {

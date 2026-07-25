@@ -22,6 +22,9 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
         
+        // Initialize network client with application context for JWT injection
+        RetrofitClient.init(applicationContext)
+        
         sessionManager = SessionManager(this)
         
         if (savedInstanceState == null) {

@@ -5,14 +5,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#121212">
+    android:background="#000000">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="20dp">
 
-        <!-- State A: Unauthenticated Container -->
+        <!-- State 0: Unauthenticated Container -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/layout_unauthenticated"
             android:layout_width="match_parent"
@@ -20,7 +20,7 @@
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            tools:visibility="visible">
+            tools:visibility="gone">
 
             <TextView
                 android:id="@+id/tvUnauthTitle"
@@ -63,9 +63,50 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-        <!-- State B: Authenticated Container -->
+        <!-- State A: No Gym Container -->
         <LinearLayout
-            android:id="@+id/layout_authenticated"
+            android:id="@+id/layout_no_gym"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/tvWelcomeNoGym"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                tools:text="Welcome, Aarav" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/prompt_no_gym"
+                android:textColor="#BDBDBD"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFindGym"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="32dp"
+                android:backgroundTint="#1A73E8"
+                android:text="@string/btn_find_a_gym"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+
+        <!-- State B: Joined Gym Container -->
+        <LinearLayout
+            android:id="@+id/layout_joined_gym"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -73,140 +114,92 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:visibility="gone">
 
-            <!-- 1. Header Greeting -->
             <TextView
-                android:id="@+id/tvGreeting"
+                android:id="@+id/tvWelcomeJoinedGym"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:textColor="#FFFFFF"
                 android:textSize="28sp"
                 android:textStyle="bold"
-                tools:text="Welcome, Aarav Gupta" />
+                tools:text="Welcome, Aarav" />
 
             <!-- Today's Task Card -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/cardTodaysTask"
+            <androidx.cardview.widget.CardView
+                android:id="@+id/cardTodaysTaskNew"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:background="@drawable/bg_card_blue_edge"
-                android:padding="16dp">
+                app:cardBackgroundColor="#121212"
+                app:cardCornerRadius="16dp">
 
-                <TextView
-                    android:id="@+id/tvTaskLabel"
-                    android:layout_width="wrap_content"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/title_todays_task"
-                    android:textColor="#FFFFFF"
-                    android:textSize="14sp"
-                    android:textAllCaps="true"
-                    android:letterSpacing="0.1"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:padding="16dp">
 
-                <TextView
-                    android:id="@+id/tvTaskHeadline"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/mock_task_headline"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvTaskLabel" />
+                    <TextView
+                        android:id="@+id/tvTaskTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/title_todays_task"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/task_unlock_prompt"
+                        android:textColor="#BDBDBD"
+                        android:textSize="14sp"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toBottomOf="@id/tvTaskTitle" />
 
-            <!-- 2. Last Workout Card -->
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </androidx.cardview.widget.CardView>
+
+            <!-- Trainer Section -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:text="@string/last_workout_title"
+                android:text="@string/prompt_contact_trainer"
                 android:textColor="#BDBDBD"
-                android:textSize="14sp"
-                android:textAllCaps="true"
-                android:letterSpacing="0.1" />
+                android:textSize="14sp" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/cardLastWorkout"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card_dark"
-                android:padding="20dp">
+                android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/tvLastWorkoutName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    tools:text="Heavy Pull Session" />
-
-                <TextView
-                    android:id="@+id/tvLastWorkoutMetrics"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#2F80ED"
-                    android:textSize="14sp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvLastWorkoutName"
-                    tools:text="45 mins • 320 kcal • 12 sets" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <!-- 3. Target Recommendation -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:text="@string/today_recommendation_title"
-                android:textColor="#BDBDBD"
-                android:textSize="14sp"
-                android:textAllCaps="true"
-                android:letterSpacing="0.1" />
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/cardRecommendation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card_blue_edge"
-                android:padding="20dp">
-
-                <TextView
-                    android:id="@+id/tvRecommendationName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    tools:text="Push Day Intensity Protocol" />
-
-                <TextView
-                    android:id="@+id/tvRecommendationDescription"
+                <EditText
+                    android:id="@+id/etTrainerId"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="#BDBDBD"
-                    android:textSize="13sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/tvRecommendationName"
-                    tools:text="Focus on progressive overload for bench press and overhead movements." />
+                    android:layout_height="56dp"
+                    android:layout_weight="1"
+                    android:background="#1E1E1E"
+                    android:hint="@string/hint_trainer_id"
+                    android:inputType="number"
+                    android:padding="16dp"
+                    android:textColor="#FFFFFF"
+                    android:textColorHint="#BDBDBD"
+                    android:autofillHints="none" />
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSubmitTrainer"
+                    android:layout_width="wrap_content"
+                    android:layout_height="56dp"
+                    android:layout_marginStart="12dp"
+                    android:backgroundTint="#1A73E8"
+                    android:text="@string/btn_submit"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

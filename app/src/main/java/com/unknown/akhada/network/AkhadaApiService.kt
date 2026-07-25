@@ -36,6 +36,14 @@ interface AkhadaApiService {
     suspend fun getCurrentUser(): Response<UserProfileResponse>
 
     /**
+     * Enrolls a user in a gym.
+     */
+    @POST("/api/v1/memberships/join")
+    suspend fun joinGym(
+        @Body request: JoinGymRequest,
+    ): Response<Void>
+
+    /**
      * Searches for gyms based on location and filters.
      */
     @POST("/api/v1/gyms/search")

@@ -10,6 +10,7 @@ class SessionManager(context: Context) {
     companion object {
         private const val PREF_NAME = "akhada_prefs"
         private const val KEY_IS_LOGGED_IN = "is_logged_in"
+        private const val KEY_USER_ID = "user_id"
         private const val KEY_FULL_NAME = "user_full_name" // Decoupled Name key
         private const val KEY_EMAIL = "user_email"         // Decoupled Email key
         private const val KEY_TOKEN = "access_token"
@@ -24,6 +25,7 @@ class SessionManager(context: Context) {
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         private const val KEY_WORKOUTS_COUNT = "workouts_count"
         private const val KEY_JOINED_GYM_NAME = "joined_gym_name"
+        private const val KEY_GYM_ID = "gym_id"
 
         // Owner Specific
         private const val KEY_OWNER_GYM_NAME = "owner_gym_name"
@@ -40,15 +42,15 @@ class SessionManager(context: Context) {
         const val ROLE_OWNER = "owner"
         
         // Default Fallbacks
-        private const val DEFAULT_USERNAME = "New Warrior"
-        private const val DEFAULT_AGE = "18"
-        private const val DEFAULT_GENDER = "Select Gender"
-        private const val DEFAULT_PHONE = "Not Set"
-        private const val DEFAULT_EMAIL = "notset@akhada.com"
-        private const val DEFAULT_LOCATION = "Delhi, India"
-        private const val DEFAULT_FITNESS_LEVEL = "Beginner"
-        private const val DEFAULT_GYM_NAME = "My Akhada"
-        private const val DEFAULT_UPI = "merchant@upi"
+        private const val DEFAULT_USERNAME = "error"
+        private const val DEFAULT_AGE = "error"
+        private const val DEFAULT_GENDER = "error"
+        private const val DEFAULT_PHONE = "error"
+        private const val DEFAULT_EMAIL = "error"
+        private const val DEFAULT_LOCATION = "error"
+        private const val DEFAULT_FITNESS_LEVEL = "error"
+        private const val DEFAULT_GYM_NAME = "error"
+        private const val DEFAULT_UPI = "error"
         private const val DEFAULT_POINTS = 0
 
         // Test Credentials Registry
@@ -64,7 +66,7 @@ class SessionManager(context: Context) {
      */
     fun validateTestCredentials(phone: String, password: String): String? {
         val expectedPass = TEST_CREDENTIALS[phone]
-        if (expectedPass != null && (expectedPass == password)) {
+        if ((expectedPass != null) && (expectedPass == password)) {
             return when (phone) {
                 "9625503693" -> ROLE_MEMBER
                 "9876543210" -> ROLE_OWNER
@@ -120,6 +122,12 @@ class SessionManager(context: Context) {
     }
 
     fun getPhone(): String = prefs.getString(KEY_PHONE, DEFAULT_PHONE) ?: DEFAULT_PHONE
+
+    fun setUserId(id: Int) {
+        prefs.edit { putInt(KEY_USER_ID, id) }
+    }
+
+    fun getUserId(): Int = prefs.getInt(KEY_USER_ID, -1)
 
     fun setUserRole(role: String) {
         prefs.edit { putString(KEY_USER_ROLE, role) }
@@ -219,6 +227,23 @@ class SessionManager(context: Context) {
     }
 
     fun getJoinedGymName(): String? = prefs.getString(KEY_JOINED_GYM_NAME, null)
+
+    fun setGymId(id: Int?) {
+        prefs.edit {
+            if (id != null) {
+                putInt(KEY_GYM_ID, id)
+            } else {
+                remove(KEY_GYM_ID)
+            }
+        }
+    }
+
+    fun getGymId(): Int? {
+        val id = prefs.getInt(KEY_GYM_ID, -1)
+        return if (id == -1) null else id
+    }
+
+    fun getAccessToken(): String? = prefs.getString(KEY_TOKEN, null)
 
     fun clearSession() {
         prefs.edit { clear() }

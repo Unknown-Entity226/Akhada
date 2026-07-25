@@ -28,13 +28,17 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.unknown.akhada.data.SessionManager
 import com.unknown.akhada.network.GymDiscoveryFilters
 import com.unknown.akhada.network.GymDiscoveryRequest
 import com.unknown.akhada.network.GymDiscoveryResult
+import com.unknown.akhada.network.JoinGymRequest
 import com.unknown.akhada.network.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 /**
  * Enhanced Gym Discovery Fragment with Search, Chips, and BottomSheet.
@@ -46,6 +50,8 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
     private lateinit var loadingOverlay: View
     private lateinit var bottomSheetBehavior: BottomSheetBehavior<View>
     private lateinit var etGymSearch: EditText
+    private lateinit var sessionManager: SessionManager
+    private var selectedGym: GymDiscoveryResult? = null
     
     // BottomSheet Views
     private lateinit var tvBsGymName: TextView
@@ -58,7 +64,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
     private var lastUserLatLng: LatLng? = null
 
     private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
+        ActivityResultContracts.RequestPermission(),
     ) { isGranted: Boolean ->
         if (isGranted) startMapProcess()
         else Toast.makeText(requireContext(), "Location access is required.", Toast.LENGTH_LONG).show()
@@ -74,6 +80,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        sessionManager = SessionManager(requireContext())
         loadingOverlay = view.findViewById(R.id.discoveryLoading)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
         
@@ -89,7 +96,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
 
         view.findViewById<View>(R.id.btnViewGym).setOnClickListener {
-            Toast.makeText(requireContext(), "Opening Gym Protocol Hub...", Toast.LENGTH_SHORT).show()
+            enrollInGym()
         }
 
         setupSearchAndFilters(view)
@@ -195,7 +202,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
                 withContext(Dispatchers.Main) {
                     loadingOverlay.visibility = View.GONE
-                    if (response.isSuccessful && response.body() != null) {
+                    if ((response.isSuccessful) && (response.body() != null)) {
                         renderMarkers(response.body()!!.results, coords)
                     } else {
                         Toast.makeText(requireContext(), "Search Failed: ${response.code()}", Toast.LENGTH_SHORT).show()
@@ -256,21 +263,65 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(userPos, 13f))
     }
 
+    private fun enrollInGym() {
+        val gym = selectedGym ?: return
+        val userId = sessionManager.getUserId()
+        if (userId == -1) {
+            Toast.makeText(requireContext(), "Please login first", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        // java.time Date Calculation Logic
+        val today = LocalDate.now()
+        val expiryDate = today.plusDays(30)
+        val formatter = DateTimeFormatter.ISO_LOCAL_DATE // Produces YYYY-MM-DD
+
+        val startDate = today.format(formatter)
+        val endDate = expiryDate.format(formatter)
+
+        val request = JoinGymRequest(
+            userId = userId,
+            gymId = gym.gymId ?: -1,
+            startDate = startDate,
+            endDate = endDate
+        )
+
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val response = RetrofitClient.apiService.joinGym(request)
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        sessionManager.setGymId(gym.gymId)
+                        sessionManager.setJoinedGymName(gym.gymName)
+                        Toast.makeText(requireContext(), "Enrolled in ${gym.gymName}!", Toast.LENGTH_SHORT).show()
+                        
+                        parentFragmentManager.beginTransaction()
+                            .replace(R.id.fragmentContainer, HomeFragment())
+                            .commit()
+                    } else {
+                        Toast.makeText(requireContext(), "Enrollment failed: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(requireContext(), "Error connecting to server", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     override fun onMarkerClick(marker: Marker): Boolean {
         // Step 2: Crash-Proof Click Listener Logic
-        val gym = marker.tag as? GymDiscoveryResult
-        if (gym == null) {
-            // Fallback: If tag is missing, consume click and prevent crash
-            return false
-        }
+        val gym = marker.tag as? GymDiscoveryResult ?: return false
+        selectedGym = gym
         
         try {
             // Safe UI Binding with Null Fallbacks
             tvBsGymName.text = gym.gymName
-            tvBsGymAddress.text = gym.address ?: "Address unavailable"
-            tvBsRating.text = if (gym.googleRating != null) "★ ${gym.googleRating}" else "No rating"
-            tvBsPrice.text = if (gym.monthlyFee != null) "₹${gym.monthlyFee}/mo" else "Contact for pricing"
-            chipBsLoad.text = if (gym.trainerLoad != null) "Load: ${gym.trainerLoad}" else "Load: N/A"
+            tvBsGymAddress.text = gym.address ?: getString(R.string.label_gym_address_placeholder)
+            tvBsRating.text = getString(R.string.rating_format, gym.googleRating?.toString() ?: "N/A")
+            tvBsPrice.text = getString(R.string.price_monthly_format, gym.monthlyFee?.toString() ?: "N/A")
+            chipBsLoad.text = getString(R.string.load_format, gym.trainerLoad ?: "Balanced")
             
             // Expand BottomSheet safely
             bottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED

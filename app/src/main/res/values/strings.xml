@@ -165,4 +165,38 @@
     <string name="status_location_synced">Location synchronized natively</string>
     <string name="error_maps_key_missing">Map unavailable. Please check configuration.</string>
     <string name="btn_retry_map">Retry</string>
+
+    <!-- Gym Discovery Upgrades -->
+    <string name="hint_search_gyms">Search nearby gyms...</string>
+    <string name="filter_budget">Budget</string>
+    <string name="filter_standard">Standard</string>
+    <string name="filter_premium">Premium</string>
+    <string name="filter_light_load">Light Load</string>
+    <string name="filter_balanced">Balanced</string>
+    <string name="filter_men">Men</string>
+    <string name="filter_women">Women</string>
+    <string name="filter_open_now">Open Now</string>
+    <string name="label_explore_akhadas">Explore Nearby Akhadas</string>
+    <string name="btn_refresh_arena">Refresh Arena</string>
+    <string name="status_syncing_backend">Syncing with Arena Backend...</string>
+    <string name="label_gym_name_placeholder">Gym Name</string>
+    <string name="label_gym_address_placeholder">123 Athletic St, Fitness City</string>
+    <string name="rating_format">★ %1$s</string>
+    <string name="price_monthly_format">₹%1$s/mo</string>
+    <string name="load_format">Load: %1$s</string>
+    <string name="btn_enroll_view">Enroll / View Gym</string>
+
+    <!-- New Dashboard & Profile Strings -->
+    <string name="personal_details_title">Personal Details</string>
+    <string name="prompt_no_gym">You have not joined a gym yet, explore some</string>
+    <string name="btn_find_a_gym">Find a Gym</string>
+    <string name="task_unlock_prompt">Complete your profile to unlock more features.</string>
+    <string name="prompt_contact_trainer">You have not yet contacted a trainer. If you do, enter their ID below:</string>
+    <string name="hint_trainer_id">Trainer ID</string>
+    <string name="label_email_format">Email: %1$s</string>
+    <string name="label_phone_format">Phone: %1$s</string>
+    <string name="label_age_format">Age: %1$s</string>
+    <string name="label_gender_format">Gender: %1$s</string>
+    <string name="label_gym_id_format">Gym ID: %1$s</string>
+    <string name="label_no_gym_joined">No gym joined yet</string>
 </resources>

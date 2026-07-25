@@ -60,12 +60,13 @@
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
                         android:background="@null"
-                        android:hint="Search nearby gyms..."
+                        android:hint="@string/hint_search_gyms"
                         android:imeOptions="actionSearch"
                         android:inputType="text"
                         android:textColor="#FFFFFF"
                         android:textColorHint="#757575"
-                        android:textSize="15sp" />
+                        android:textSize="15sp"
+                        android:autofillHints="none" />
                 </LinearLayout>
 
                 <View
@@ -92,7 +93,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Budget"
+                            android:text="@string/filter_budget"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -102,7 +103,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Standard"
+                            android:text="@string/filter_standard"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -112,7 +113,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Premium"
+                            android:text="@string/filter_premium"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -122,7 +123,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Light Load"
+                            android:text="@string/filter_light_load"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -132,7 +133,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Balanced"
+                            android:text="@string/filter_balanced"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -142,7 +143,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Men"
+                            android:text="@string/filter_men"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -152,7 +153,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Women"
+                            android:text="@string/filter_women"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -162,7 +163,7 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Open Now"
+                            android:text="@string/filter_open_now"
                             android:textColor="#FFFFFF"
                             app:chipBackgroundColor="#121212"
                             app:chipStrokeColor="#333333" />
@@ -253,7 +254,7 @@
                 android:id="@+id/tvBsGymName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Gym Name"
+                android:text="@string/label_gym_name_placeholder"
                 android:textColor="#FFFFFF"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -263,7 +264,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="123 Athletic St, Fitness City"
+                android:text="@string/label_gym_address_placeholder"
                 android:textColor="#BDBDBD"
                 android:textSize="14sp" />
 
@@ -314,7 +315,7 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="24dp"
                 android:backgroundTint="#1A73E8"
-                android:text="Enroll / View Gym"
+                android:text="@string/btn_enroll_view"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"

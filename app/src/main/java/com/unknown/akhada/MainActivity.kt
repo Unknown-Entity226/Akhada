@@ -13,10 +13,14 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.unknown.akhada.data.SessionManager
 import android.content.Intent
+import com.unknown.akhada.network.RetrofitClient
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        // Initialize network client with application context for JWT injection
+        RetrofitClient.init(applicationContext)
         
         val sessionManager = SessionManager(this)
         if (!sessionManager.isLoggedIn() || !sessionManager.isOnboardingComplete()) {
