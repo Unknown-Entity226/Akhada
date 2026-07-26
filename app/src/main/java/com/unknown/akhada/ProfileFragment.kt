@@ -167,7 +167,7 @@ class ProfileFragment : Fragment() {
             getString(R.string.filter_last_year) -> {
                 Pair(
                     FloatArray(4) { (Random.nextFloat() * 150) + 100 },
-                    arrayOf("Q1", "Q2", "Q3", "Q4")
+                    arrayOf("Q1", "Q2", "Q3", "Q4"),
                 )
             }
             else -> Pair(floatArrayOf(), arrayOf())
