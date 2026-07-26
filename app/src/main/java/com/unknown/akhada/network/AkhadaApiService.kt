@@ -42,20 +42,4 @@ interface AkhadaApiService {
     suspend fun joinGym(
         @Body request: JoinGymRequest,
     ): Response<Void>
-
-    /**
-     * Searches for gyms based on location and filters.
-     */
-    @POST("/api/v1/gyms/search")
-    suspend fun searchGyms(
-        @Body request: GymSearchRequest
-    ): Response<List<GymResponseItem>>
-
-    /**
-     * Enhanced gym discovery with rich filtering.
-     */
-    @POST("/gym-discovery/search")
-    suspend fun discoverGyms(
-        @Body request: GymDiscoveryRequest
-    ): Response<GymDiscoveryResponse>
 }

@@ -11,16 +11,70 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <fragment
-            android:id="@+id/google_map"
-            android:name="com.google.android.gms.maps.SupportMapFragment"
+        <FrameLayout
+            android:id="@+id/mapContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:context=".GymDiscoveryFragment" />
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Map Error State Overlay -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/mapErrorState"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#121212"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="32dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivErrorMap"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:src="@drawable/ic_gym"
+                app:layout_constraintBottom_toTopOf="@id/tvErrorMap"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed"
+                app:tint="#757575" />
+
+            <TextView
+                android:id="@+id/tvErrorMap"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:text="@string/error_maps_key_missing"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                app:layout_constraintBottom_toTopOf="@id/btnRetryMap"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivErrorMap" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetryMap"
+                android:layout_width="wrap_content"
+                android:layout_height="56dp"
+                android:layout_marginTop="24dp"
+                android:backgroundTint="#1A73E8"
+                android:paddingHorizontal="32dp"
+                android:text="@string/btn_retry_map"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvErrorMap" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <!-- Top Controls Overlay -->
         <androidx.cardview.widget.CardView
@@ -90,7 +144,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipBudget"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_budget"
@@ -100,7 +154,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipStandard"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_standard"
@@ -110,7 +164,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipPremium"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_premium"
@@ -120,7 +174,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipLightLoad"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_light_load"
@@ -130,7 +184,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipBalancedLoad"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_balanced"
@@ -140,7 +194,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipMenOnly"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_men"
@@ -150,7 +204,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipWomenOnly"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_women"
@@ -160,7 +214,7 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipOpenNow"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.MaterialComponents.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/filter_open_now"
@@ -320,6 +374,18 @@
                 android:textColor="#FFFFFF"
                 android:textStyle="bold"
                 app:cornerRadius="12dp" />
+
+            <TextView
+                android:id="@+id/tvNotEnrolled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:text="@string/label_not_enrolled"
+                android:textColor="#888888"
+                android:textStyle="italic"
+                android:textSize="14sp"
+                android:visibility="gone" />
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>

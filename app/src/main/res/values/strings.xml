@@ -199,4 +199,5 @@
     <string name="label_gender_format">Gender: %1$s</string>
     <string name="label_gym_id_format">Gym ID: %1$s</string>
     <string name="label_no_gym_joined">No gym joined yet</string>
+    <string name="label_not_enrolled">Not enrolled with us</string>
 </resources>
