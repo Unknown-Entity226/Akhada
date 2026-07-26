@@ -42,4 +42,61 @@ interface AkhadaApiService {
     suspend fun joinGym(
         @Body request: JoinGymRequest,
     ): Response<Void>
+
+    // --- Owner Specific Endpoints ---
+
+    /**
+     * Creates a new gym.
+     */
+    @POST("/gyms/")
+    suspend fun createGym(
+        @Body request: GymCreate
+    ): Response<GymResponse>
+
+    /**
+     * Updates an existing gym.
+     */
+    @retrofit2.http.PUT("/gyms/{gym_id}")
+    suspend fun updateGym(
+        @retrofit2.http.Path("gym_id") gymId: Int,
+        @Body request: GymCreate
+    ): Response<GymResponse>
+
+    /**
+     * Retrieves gym details.
+     */
+    @GET("/gyms/{gym_id}")
+    suspend fun getGym(
+        @retrofit2.http.Path("gym_id") gymId: Int
+    ): Response<GymResponse>
+
+    /**
+     * Retrieves the dashboard for a specific gym.
+     */
+    @GET("/dashboard/gyms/{gym_id}")
+    suspend fun getGymDashboard(
+        @retrofit2.http.Path("gym_id") gymId: Int
+    ): Response<DashboardResponse>
+
+    /**
+     * Registers a new trainer for the gym.
+     */
+    @POST("/trainers/")
+    suspend fun createTrainer(
+        @Body request: TrainerCreate
+    ): Response<TrainerResponse>
+
+    /**
+     * Lists all trainers.
+     */
+    @GET("/trainers/")
+    suspend fun getAllTrainers(): Response<List<TrainerResponse>>
+
+    /**
+     * Assigns a member to a trainer.
+     */
+    @POST("/trainer-assignments/")
+    suspend fun assignTrainer(
+        @Body request: TrainerAssignmentCreate
+    ): Response<Void>
 }

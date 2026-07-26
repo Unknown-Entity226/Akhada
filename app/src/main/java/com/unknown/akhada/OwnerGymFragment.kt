@@ -1,19 +1,32 @@
 package com.unknown.akhada
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.unknown.akhada.data.SessionManager
-import com.unknown.akhada.ui.WorkoutGraphView
+import com.unknown.akhada.network.RecentMember
+import com.unknown.akhada.network.RetrofitClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class OwnerGymFragment : Fragment() {
 
     private lateinit var sessionManager: SessionManager
+    private lateinit var tvTotalMembers: TextView
+    private lateinit var tvTotalTrainers: TextView
+    private lateinit var rvRecentMembers: RecyclerView
+    private lateinit var progress: ProgressBar
+    private lateinit var fabAddTrainer: FloatingActionButton
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -26,41 +39,82 @@ class OwnerGymFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         sessionManager = SessionManager(requireContext())
-        
-        val tvOwnerName = view.findViewById<TextView>(R.id.tvOwnerName)
-        val tvGymName = view.findViewById<TextView>(R.id.tvGymName)
-        val tvMerchantUpi = view.findViewById<TextView>(R.id.tvOwnerMerchantUpi)
-        val graphView = view.findViewById<WorkoutGraphView>(R.id.ownerGraphCanvas)
-        
-        // Step 1: Dynamic Profile Binding
-        tvOwnerName.text = sessionManager.getUsername()
-        tvGymName.text = sessionManager.getOwnerGymName()
-        tvMerchantUpi.text = sessionManager.getOwnerMerchantUpi()
-        
-        // Inline Performance Graph (Mockup data)
-        if (sessionManager.getUserRole() == SessionManager.ROLE_OWNER) {
-            val dummyData = floatArrayOf(2.5f, 4.8f, 3.2f, 5.0f, 4.1f)
-            val dummyLabels = arrayOf("Mon", "Tue", "Wed", "Thu", "Fri")
-            graphView.setData(dummyData, dummyLabels)
-        }
 
-        // Step 2: Sub-Flow Navigation & Hooking
-        view.findViewById<View>(R.id.btnAddNewTask).setOnClickListener {
+        tvTotalMembers = view.findViewById(R.id.tvTotalMembers)
+        tvTotalTrainers = view.findViewById(R.id.tvTotalTrainers)
+        rvRecentMembers = view.findViewById(R.id.rvRecentMembers)
+        progress = view.findViewById(R.id.dashboardProgress)
+        fabAddTrainer = view.findViewById(R.id.fabAddTrainer)
+
+        rvRecentMembers.layoutManager = LinearLayoutManager(requireContext())
+
+        fabAddTrainer.setOnClickListener {
             parentFragmentManager.beginTransaction()
-                .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                .replace(R.id.fragmentContainer, CreateTaskFragment())
+                .replace(R.id.fragmentContainer, TrainersFragment())
                 .addToBackStack(null)
                 .commit()
         }
 
-        view.findViewById<View>(R.id.btnAddNewEquipment).setOnClickListener {
-            Log.d("OwnerGym", "Inventory management triggered")
-            Toast.makeText(requireContext(), "Inventory Management Module (Coming Soon)", Toast.LENGTH_SHORT).show()
+        loadDashboardData()
+    }
+
+    private fun loadDashboardData() {
+        val gymId = sessionManager.getGymId()
+        if (gymId == null) {
+            Toast.makeText(requireContext(), "No Gym associated with this account", Toast.LENGTH_LONG).show()
+            return
         }
 
-        view.findViewById<View>(R.id.cardGymPerformance).setOnClickListener {
-            Log.d("OwnerGym", "Detailed performance report requested")
-            Toast.makeText(requireContext(), "Opening Detailed Analytics...", Toast.LENGTH_SHORT).show()
+        lifecycleScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) {
+                progress.visibility = View.VISIBLE
+            }
+
+            try {
+                val response = RetrofitClient.apiService.getGymDashboard(gymId)
+                withContext(Dispatchers.Main) {
+                    progress.visibility = View.GONE
+                    if (response.isSuccessful) {
+                        val dashboard = response.body()
+                        if (dashboard != null) {
+                            tvTotalMembers.text = dashboard.totalMembers.toString()
+                            tvTotalTrainers.text = dashboard.totalTrainers.toString()
+                            setupRecentMembersList(dashboard.recentMembers)
+                        }
+                    } else {
+                        Toast.makeText(requireContext(), "Failed to load dashboard: ${response.code()}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    progress.visibility = View.GONE
+                    Toast.makeText(requireContext(), "Network Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
+    }
+
+    private fun setupRecentMembersList(members: List<RecentMember>) {
+        val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+                val v = LayoutInflater.from(parent.context).inflate(android.R.layout.simple_list_item_2, parent, false)
+                return object : RecyclerView.ViewHolder(v) {}
+            }
+
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+                val member = members[position]
+                holder.itemView.findViewById<TextView>(android.R.id.text1).apply {
+                    text = member.fullName
+                    setTextColor(android.graphics.Color.WHITE)
+                }
+                holder.itemView.findViewById<TextView>(android.R.id.text2).apply {
+                    text = "${member.planName} • ${member.status}"
+                    setTextColor(android.graphics.Color.GRAY)
+                }
+            }
+
+            override fun getItemCount(): Int = members.size
+        }
+        rvRecentMembers.adapter = adapter
     }
 }

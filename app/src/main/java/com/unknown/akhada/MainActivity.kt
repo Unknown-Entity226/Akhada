@@ -102,7 +102,11 @@ class MainActivity : AppCompatActivity() {
 
         // Set default fragment
         if (savedInstanceState == null) {
-            bottomNavigation.selectedItemId = R.id.nav_home
+            if (sessionManager.getUserRole() == SessionManager.ROLE_OWNER) {
+                bottomNavigation.selectedItemId = R.id.nav_owner_gym
+            } else {
+                bottomNavigation.selectedItemId = R.id.nav_home
+            }
         }
     }
 

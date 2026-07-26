@@ -36,7 +36,7 @@ class SignUpFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        
+
         val etName = view.findViewById<TextInputEditText>(R.id.etName)
         val etEmail = view.findViewById<TextInputEditText>(R.id.etEmail)
         val etPhone = view.findViewById<TextInputEditText>(R.id.etPhone)
@@ -45,7 +45,7 @@ class SignUpFragment : Fragment() {
         val actvGender = view.findViewById<AutoCompleteTextView>(R.id.actvGender)
         val btnSubmit = view.findViewById<Button>(R.id.btnSubmitSignup)
         val progressBar = view.findViewById<ProgressBar>(R.id.signupProgress)
-        
+
         val tilPassword = view.findViewById<TextInputLayout>(R.id.tilPassword)
         val tilPhone = view.findViewById<TextInputLayout>(R.id.tilPhone)
         val tilEmail = view.findViewById<TextInputLayout>(R.id.tilEmail)
@@ -64,7 +64,7 @@ class SignUpFragment : Fragment() {
             val genderRaw = actvGender.text.toString().trim()
 
             // Step 1: Input Boundary Validation
-            
+
             if (name.isEmpty() || email.isEmpty() || phone.isEmpty() || password.isEmpty() || ageStr.isEmpty() || genderRaw.isEmpty()) {
                 Toast.makeText(requireContext(), "Please fill all registration fields", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -95,21 +95,24 @@ class SignUpFragment : Fragment() {
                 Toast.makeText(requireContext(), "Age must be between 10 and 100", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            
+
             // Strict Fix: Lowercase Gender Normalization
             val genderNormalized = when(genderRaw.lowercase()) {
                 "male" -> "male"
                 "female" -> "female"
                 else -> "other"
             }
-            
+
+            val role = sessionManager.getUserRole() ?: "client"
+
             val payload = UserRegisterRequest(
                 fullName = name,
                 email = email,
                 phoneNumber = phone, // Mapped to 'phone_number'
-                password = password, 
+                password = password,
                 age = age,
-                gender = genderNormalized
+                gender = genderNormalized,
+                role = role
             )
 
             performRegistrationFlow(payload, btnSubmit, progressBar)
@@ -135,11 +138,25 @@ class SignUpFragment : Fragment() {
                     if (response.isSuccessful) {
                         initializeFreshAccountState(payload)
                         Toast.makeText(requireContext(), "Registration Successful! Welcome to Akhada.", Toast.LENGTH_LONG).show()
-                        parentFragmentManager.popBackStack()
+                        
+                        if (payload.role == SessionManager.ROLE_OWNER) {
+                            parentFragmentManager.beginTransaction()
+                                .replace(R.id.auth_fragment_container, OwnerOnboardingFragment())
+                                .commit()
+                        } else {
+                            parentFragmentManager.popBackStack()
+                        }
                     } else {
-                        // Catch HTTP 422 (Validation Rejection) or 500
-                        val errorDetail = response.errorBody()?.string() ?: "Validation Error"
-                        Toast.makeText(requireContext(), "Backend Rejection (422): Verify inputs matches server rules.", Toast.LENGTH_LONG).show()
+                        // Surface the ACTUAL status code + server message instead of a hardcoded "422" guess
+                        val rawBody = response.errorBody()?.string()
+                        val serverMessage = extractErrorMessage(rawBody)
+                        val prefix = when (response.code()) {
+                            400 -> "Registration Failed (400)"
+                            422 -> "Validation Error (422)"
+                            in 500..599 -> "Server Error (${response.code()})"
+                            else -> "Registration Failed (${response.code()})"
+                        }
+                        Toast.makeText(requireContext(), "$prefix: $serverMessage", Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (_: Exception) {
@@ -153,10 +170,39 @@ class SignUpFragment : Fragment() {
         }
     }
 
+    /**
+     * FastAPI error bodies come in two shapes:
+     *  - HTTPException (400, 401, 404...): {"detail": "Email already registered"}
+     *  - Pydantic validation (422): {"detail": [{"loc": [...], "msg": "...", "type": "..."}]}
+     * This pulls a human-readable message out of either.
+     */
+    private fun extractErrorMessage(rawBody: String?): String {
+        if (rawBody.isNullOrBlank()) return "No details returned by server"
+
+        return try {
+            val json = org.json.JSONObject(rawBody)
+            when (val detail = json.opt("detail")) {
+                is String -> detail
+                is org.json.JSONArray -> {
+                    (0 until detail.length()).joinToString("; ") { i ->
+                        val err = detail.getJSONObject(i)
+                        val field = err.optJSONArray("loc")?.let { loc ->
+                            (0 until loc.length()).joinToString(".") { loc.get(it).toString() }
+                        } ?: "field"
+                        "$field: ${err.optString("msg", "invalid")}"
+                    }
+                }
+                else -> rawBody
+            }
+        } catch (_: Exception) {
+            rawBody
+        }
+    }
+
     private fun initializeFreshAccountState(payload: UserRegisterRequest) {
         sessionManager.apply {
-            clearSession() 
-            setWorkoutsCount(0) 
+            clearSession()
+            setWorkoutsCount(0)
             setJoinedGymName(null)
             setUsername(payload.fullName)
             setEmail(payload.email)

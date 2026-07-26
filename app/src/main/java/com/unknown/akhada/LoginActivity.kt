@@ -65,7 +65,12 @@ class LoginActivity : AppCompatActivity() {
                         
                         // For demo purposes, we infer role or fetch from profile
                         val inferredRole = sessionManager.getUserRole() ?: SessionManager.ROLE_MEMBER
-                        completeOnboarding(inferredRole)
+                        
+                        if (inferredRole == SessionManager.ROLE_OWNER && sessionManager.getGymId() == null) {
+                            replaceFragment(OwnerOnboardingFragment())
+                        } else {
+                            completeOnboarding(inferredRole)
+                        }
                         
                         Toast.makeText(this@LoginActivity, "Authentication Successful", Toast.LENGTH_SHORT).show()
                     } else {
@@ -93,7 +98,7 @@ class LoginActivity : AppCompatActivity() {
 
     fun completeOnboarding(role: String) {
         sessionManager.setUserRole(role)
-        sessionManager.setOnboardingComplete(complete = true)
+        sessionManager.setOnboardingComplete(true)
         
         val intent = Intent(this, MainActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
