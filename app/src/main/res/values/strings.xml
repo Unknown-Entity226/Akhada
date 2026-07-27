@@ -247,6 +247,13 @@
     <string name="hint_tier">Tier</string>
     <string name="hint_opening">Opening</string>
     <string name="hint_closing">Closing</string>
+    <string name="hint_gym_name">Gym Name</string>
+    <string name="hint_contact_number">Contact Number</string>
+    <string name="label_opening_time">Opening Time</string>
+    <string name="label_closing_time">Closing Time</string>
+    <string name="hint_hour">Hour</string>
+    <string name="hint_am_pm">AM/PM</string>
+    <string name="btn_complete_registration">Complete Registration</string>
 
     <!-- Auth -->
     <string name="hint_email_address">Email Address</string>
@@ -273,6 +280,8 @@
     <string name="error_validation_auth">Validation Error: Verify Name, Email and Password</string>
     <string name="error_rate_limit">Rate Limit Exceeded. Try again later.</string>
     <string name="error_server_handshake">Server Handshake Failure: %1$d</string>
+    <string name="error_gateway_timeout_format">Gateway Timeout. Check local Wi-Fi. %1$s</string>
+    <string name="error_critical_connection_format">Critical Connection Failure %1$s</string>
     <string name="error_gateway_timeout">Gateway Timeout. Check local Wi-Fi.</string>
     <string name="error_critical_connection">Critical Connection Failure</string>
     <string name="msg_otp_sent">OTP Sent: 1234</string>
@@ -302,5 +311,18 @@
     <string name="label_validation_err">Validation Error (%1$d)</string>
     <string name="label_server_err">Server Error (%1$d)</string>
     <string name="msg_document_selected">Document selected</string>
+    <string name="msg_enrolled_format">Successfully Enrolled in %1$s!</string>
     <string name="title_verification_dispatched">Verification Dispatched</string>
+
+    <!-- Role Selection & Gym Creation Feedback -->
+    <string name="error_gym_name_required">Gym Name is required.</string>
+    <string name="error_select_timings">Please select gym timings.</string>
+    <string name="error_app_format">App Error: %1$s</string>
+    <string name="error_session_expired">Session Expired. Please log in again.</string>
+    <string name="msg_registration_success_login">Registration Successful! Please Login.</string>
+    <string name="error_network_format">Network Error: %1$s</string>
+    <string name="error_login_after_registration">Login failed after registration.</string>
+    <string name="error_critical_format">Critical Error: %1$s</string>
+    <string name="error_validation_format">Validation Error: %1$s</string>
+    <string name="error_server_detail_format">Error (%1$d): %2$s</string>
 </resources>

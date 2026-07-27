@@ -69,7 +69,7 @@ class OwnerOnboardingFragment : Fragment() {
 
             // Database strictly requires gymName, others are optional.
             if (gymName.isEmpty()) {
-                Toast.makeText(requireContext(), "Gym Name is required.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_gym_name_required), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -135,9 +135,9 @@ class OwnerOnboardingFragment : Fragment() {
                         }
 
                         val errorMsg = when (response.code()) {
-                            422 -> "Validation Error: $errorBodyString" // Prints exact missing fields
-                            401, 403 -> "Session Expired. Please log in again."
-                            else -> "Failed to create gym (${response.code()}): $serverDetail"
+                            422 -> getString(R.string.error_validation_format, errorBodyString) // Prints exact missing fields
+                            401, 403 -> getString(R.string.error_session_expired)
+                            else -> getString(R.string.error_server_detail_format, response.code(), serverDetail)
                         }
                         Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show()
                     }
@@ -147,14 +147,14 @@ class OwnerOnboardingFragment : Fragment() {
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
                     btn.isEnabled = true
-                    Toast.makeText(requireContext(), "Network Error: Cannot reach server.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_backend_unreachable), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Critical Exception during Gym Creation", e)
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
                     btn.isEnabled = true
-                    Toast.makeText(requireContext(), "App Error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_app_format, e.localizedMessage), Toast.LENGTH_LONG).show()
                 }
             }
         }

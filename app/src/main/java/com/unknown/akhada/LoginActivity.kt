@@ -72,25 +72,25 @@ class LoginActivity : AppCompatActivity() {
                             completeOnboarding(inferredRole)
                         }
                         
-                        Toast.makeText(this@LoginActivity, "Authentication Successful", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@LoginActivity, getString(R.string.msg_auth_success), Toast.LENGTH_SHORT).show()
                     } else {
                         // Catch HTTP 422 (Validation Rejection) or 401
                         val errorMsg = when (response.code()) {
-                            401 -> "Invalid Credentials"
-                            422 -> "Validation Error: Verify Name, Email and Password"
-                            429 -> "Rate Limit Exceeded. Try again later."
-                            else -> "Server Handshake Failure: ${response.code()}"
+                            401 -> getString(R.string.error_invalid_credentials)
+                            422 -> getString(R.string.error_validation_auth)
+                            429 -> getString(R.string.error_rate_limit)
+                            else -> getString(R.string.error_server_handshake, response.code())
                         }
                         Toast.makeText(this@LoginActivity, errorMsg, Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: IOException) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@LoginActivity, "Gateway Timeout. Check local Wi-Fi.${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@LoginActivity, getString(R.string.error_gateway_timeout_format, e.localizedMessage), Toast.LENGTH_LONG).show()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@LoginActivity, "Critical Connection Failure ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@LoginActivity, getString(R.string.error_critical_connection_format, e.localizedMessage), Toast.LENGTH_LONG).show()
                 }
             }
         }

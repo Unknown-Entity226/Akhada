@@ -73,7 +73,7 @@ class TrainersFragment : Fragment() {
             val expStr = etExp.text.toString().trim()
             
             if (name.isEmpty() || spec.isEmpty() || contact.isEmpty() || expStr.isEmpty()) {
-                Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_fill_all_fields), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             

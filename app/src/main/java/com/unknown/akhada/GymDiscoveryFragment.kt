@@ -379,7 +379,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
                         // Success! Update UI states
                         sessionManager.setGymId(gymId)
                         sessionManager.setJoinedGymName(gym.gymName)
-                        Toast.makeText(requireContext(), "Successfully Enrolled in ${gym.gymName}!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.msg_enrolled_format, gym.gymName), Toast.LENGTH_SHORT).show()
 
                         // Destroy discovery layer and route user back to their active dashboard
                         parentFragmentManager.beginTransaction()
