@@ -33,8 +33,8 @@ import com.unknown.akhada.data.SessionManager
 import com.unknown.akhada.network.GymDiscoveryFilters
 import com.unknown.akhada.network.GymDiscoveryRequest
 import com.unknown.akhada.network.GymDiscoveryResult
-import com.unknown.akhada.network.JoinGymRequest
 import com.unknown.akhada.network.RetrofitClient
+import com.unknown.akhada.network.UserMembershipPurchaseRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -218,13 +218,41 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
     private fun dispatchDiscoverySequence() {
         if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
-            != PackageManager.PERMISSION_GRANTED) return
+            != PackageManager.PERMISSION_GRANTED) {
+            // Check for saved location if GPS permission denied or lastLocation null
+            trySavedLocation()
+            return
+        }
 
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-            val userPos = if (location != null) LatLng(location.latitude, location.longitude) else fallbackLatLng
-            lastUserLatLng = userPos
-            fetchNearbyGyms(userPos)
+            if (location != null) {
+                val userPos = LatLng(location.latitude, location.longitude)
+                lastUserLatLng = userPos
+                fetchNearbyGyms(userPos)
+            } else {
+                trySavedLocation()
+            }
+        }.addOnFailureListener {
+            trySavedLocation()
         }
+    }
+
+    private fun trySavedLocation() {
+        val saved = sessionManager.getLocation()
+        if (saved != null) {
+            val parts = saved.split(",")
+            if (parts.size == 2) {
+                val lat = parts[0].toDoubleOrNull()
+                val lng = parts[1].toDoubleOrNull()
+                if (lat != null && lng != null) {
+                    val userPos = LatLng(lat, lng)
+                    lastUserLatLng = userPos
+                    fetchNearbyGyms(userPos)
+                    return
+                }
+            }
+        }
+        fetchNearbyGyms(fallbackLatLng)
     }
 
     private fun fetchNearbyGyms(coords: LatLng) {
@@ -320,39 +348,59 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
             return
         }
 
-        // java.time Date Calculation Logic
-        val today = LocalDate.now()
-        val expiryDate = today.plusDays(30)
-        val formatter = DateTimeFormatter.ISO_LOCAL_DATE // Produces YYYY-MM-DD
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            withContext(Dispatchers.Main) { loadingOverlay.visibility = View.VISIBLE }
+            try {
+                // Step 1: Fetch plans for this gym (or all plans and filter)
+                val responsePlans = RetrofitClient.apiService.getMembershipPlans()
+                withContext(Dispatchers.Main) {
+                    if (responsePlans.isSuccessful) {
+                        val allPlans = responsePlans.body() ?: emptyList()
+                        // Since there's no gym_id filter on backend yet, we pick a relevant plan
+                        // or just show a picker. For MVP, we'll pick the first one available.
+                        if (allPlans.isNotEmpty()) {
+                            performPurchase(allPlans[0].id, gym)
+                        } else {
+                            loadingOverlay.visibility = View.GONE
+                            Toast.makeText(requireContext(), "No membership plans found", Toast.LENGTH_SHORT).show()
+                        }
+                    } else {
+                        loadingOverlay.visibility = View.GONE
+                        Toast.makeText(requireContext(), "Error fetching plans", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    loadingOverlay.visibility = View.GONE
+                    Toast.makeText(requireContext(), "Connection failure", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
-        val startDate = today.format(formatter)
-        val endDate = expiryDate.format(formatter)
-
-        val request = JoinGymRequest(
-            userId = userId,
-            gymId = gym.gymId ?: -1,
-            startDate = startDate,
-            endDate = endDate
-        )
-
+    private fun performPurchase(planId: Int, gym: GymDiscoveryResult) {
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val response = RetrofitClient.apiService.joinGym(request)
+                val request = UserMembershipPurchaseRequest(membershipPlanId = planId)
+                val response = RetrofitClient.apiService.purchaseMembership(request)
+                
                 withContext(Dispatchers.Main) {
+                    loadingOverlay.visibility = View.GONE
                     if (response.isSuccessful) {
                         sessionManager.setGymId(gym.gymId)
                         sessionManager.setJoinedGymName(gym.gymName)
-                        Toast.makeText(requireContext(), "Enrolled in ${gym.gymName}!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Purchased membership for ${gym.gymName}!", Toast.LENGTH_SHORT).show()
                         
                         parentFragmentManager.beginTransaction()
                             .replace(R.id.fragmentContainer, HomeFragment())
                             .commit()
                     } else {
-                        Toast.makeText(requireContext(), "Server Error", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "Purchase failed: ${response.code()}", Toast.LENGTH_SHORT).show()
                     }
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
+                    loadingOverlay.visibility = View.GONE
                     Toast.makeText(requireContext(), "Error connecting to server", Toast.LENGTH_SHORT).show()
                 }
             }

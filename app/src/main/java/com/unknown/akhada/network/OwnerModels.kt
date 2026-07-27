@@ -22,6 +22,14 @@ data class GymCreate(
 )
 
 /**
+ * Response for Gym creation.
+ */
+data class GymCreateResponse(
+    @SerializedName("message") val message: String,
+    @SerializedName("gym_id") val gymId: Int
+)
+
+/**
  * Response for Gym creation/retrieval.
  */
 data class GymResponse(
@@ -92,10 +100,48 @@ data class TrainerResponse(
 )
 
 /**
+ * Trainer row returned from GET /trainers/
+ */
+data class TrainerListItem(
+    @SerializedName("id") val id: Int,
+    @SerializedName("gym_id") val gymId: Int,
+    @SerializedName("trainer_name") val trainerName: String,
+    @SerializedName("specialization") val specialization: String,
+    @SerializedName("contact_number") val contactNumber: String,
+    @SerializedName("experience_years") val experienceYears: Int
+)
+
+/**
  * Assign a member to a trainer.
  */
 data class TrainerAssignmentCreate(
     @SerializedName("user_id") val userId: Int,
     @SerializedName("trainer_id") val trainerId: Int,
     @SerializedName("gym_id") val gymId: Int
+)
+
+/**
+ * Reward item from GET /rewards/my
+ */
+data class RewardItem(
+    @SerializedName("id") val id: Int,
+    @SerializedName("user_id") val userId: Int,
+    @SerializedName("points") val points: Int,
+    @SerializedName("reason") val reason: String,
+    @SerializedName("created_at") val createdAt: String
+)
+
+/**
+ * User membership purchase request.
+ */
+data class UserMembershipPurchaseRequest(
+    @SerializedName("membership_plan_id") val membershipPlanId: Int
+)
+
+/**
+ * User membership purchase response.
+ */
+data class UserMembershipPurchaseResponse(
+    @SerializedName("message") val message: String,
+    @SerializedName("user_membership_id") val userMembershipId: Int
 )

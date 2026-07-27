@@ -99,7 +99,7 @@ class EditProfileFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.btnSaveProfile).setOnClickListener {
-            Toast.makeText(requireContext(), "Profile Saved Successfully", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Profile Saved Locally on Device", Toast.LENGTH_SHORT).show()
             (activity as? MainActivity)?.refreshProfileIcon()
             parentFragmentManager.popBackStack()
         }

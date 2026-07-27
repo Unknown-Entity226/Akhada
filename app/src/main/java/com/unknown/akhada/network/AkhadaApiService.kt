@@ -36,12 +36,24 @@ interface AkhadaApiService {
     suspend fun getCurrentUser(): Response<UserProfileResponse>
 
     /**
-     * Enrolls a user in a gym.
+     * Lists all membership plans.
      */
-    @POST("/api/v1/memberships/join")
-    suspend fun joinGym(
-        @Body request: JoinGymRequest,
-    ): Response<Void>
+    @GET("/membership-plans/")
+    suspend fun getMembershipPlans(): Response<List<MembershipPlan>>
+
+    /**
+     * Purchase a user membership.
+     */
+    @POST("/user-memberships/")
+    suspend fun purchaseMembership(
+        @Body request: UserMembershipPurchaseRequest
+    ): Response<UserMembershipPurchaseResponse>
+
+    /**
+     * Retrieves reward points for the authenticated user.
+     */
+    @GET("/rewards/my")
+    suspend fun getMyRewards(): Response<List<RewardItem>>
 
     // --- Owner Specific Endpoints ---
 
@@ -51,7 +63,7 @@ interface AkhadaApiService {
     @POST("/gyms/")
     suspend fun createGym(
         @Body request: GymCreate
-    ): Response<GymResponse>
+    ): Response<GymCreateResponse>
 
     /**
      * Updates an existing gym.
@@ -90,7 +102,7 @@ interface AkhadaApiService {
      * Lists all trainers.
      */
     @GET("/trainers/")
-    suspend fun getAllTrainers(): Response<List<TrainerResponse>>
+    suspend fun getAllTrainers(): Response<List<TrainerListItem>>
 
     /**
      * Assigns a member to a trainer.

@@ -113,6 +113,8 @@ class SessionManager(context: Context) {
         prefs.edit { putString(KEY_LOCATION, location) }
     }
 
+    fun getLocation(): String? = prefs.getString(KEY_LOCATION, null)
+
     fun setFitnessLevel(level: String) {
         prefs.edit { putString(KEY_FITNESS_LEVEL, level) }
     }

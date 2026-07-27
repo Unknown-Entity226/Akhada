@@ -88,8 +88,8 @@ class TrainersFragment : Fragment() {
     }
     
     private fun loadTrainers() {
-        // Backend currently only has GET /trainers/ (all)
-        // For MVP, we fetch all and filter client-side or just show all if mocked
+        val myGymId = sessionManager.getGymId() ?: return
+
         lifecycleScope.launch(Dispatchers.IO) {
             withContext(Dispatchers.Main) { progress.visibility = View.VISIBLE }
             try {
@@ -97,25 +97,28 @@ class TrainersFragment : Fragment() {
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
                     if (response.isSuccessful) {
-                        // Response is List<TrainerResponse>, but we need Trainer objects for UI
-                        // Since GET /trainers/ doesn't return full details in the current contract (only trainer_id and message?),
-                        // we might need to rely on the fact that we just created them or flag this gap.
-                        // Actually, TrainerResponse in my OwnerModels.kt was {message, trainer_id}.
-                        // Let's assume the backend GET /trainers/ returns a list of trainer objects.
-                        // For now, I'll use mock data if the response is empty or unexpected.
-                        Toast.makeText(requireContext(), "Trainers Loaded", Toast.LENGTH_SHORT).show()
+                        val allTrainers = response.body() ?: emptyList()
+                        val filtered = allTrainers.filter { it.gymId == myGymId }
+                        
+                        trainersList.clear()
+                        filtered.forEach { item ->
+                            trainersList.add(Trainer(
+                                name = item.trainerName,
+                                info = item.specialization,
+                                load = -1, // -1 means not yet tracked
+                                salary = "₹45,000", // Placeholder
+                                memberCount = -1,
+                                experience = "${item.experienceYears} Years"
+                            ))
+                        }
+                        adapter.notifyDataSetChanged()
+                        Toast.makeText(requireContext(), "Trainers Synchronized", Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) { progress.visibility = View.GONE }
             }
         }
-        
-        // Populate with some initial data for visual verification
-        trainersList.clear()
-        trainersList.add(Trainer("Aryan Singh", "Strength & Conditioning", 35, "₹45,000", 3, "6 Years"))
-        trainersList.add(Trainer("Sanya Malhotra", "Yoga & Mobility", 10, "₹42,000", 1, "4 Years"))
-        adapter.notifyDataSetChanged()
     }
     
     private fun saveTrainer(request: TrainerCreate) {
@@ -128,9 +131,8 @@ class TrainersFragment : Fragment() {
                     if (response.isSuccessful) {
                         Toast.makeText(requireContext(), "Trainer Added Successfully!", Toast.LENGTH_SHORT).show()
                         layoutAddTrainer.visibility = View.GONE
-                        // Add to local list for immediate UI feedback
-                        trainersList.add(Trainer(request.trainerName, request.specialization, 0, "N/A", 0, "${request.experienceYears} Years"))
-                        adapter.notifyDataSetChanged()
+                        // Refresh from server to ensure state consistency
+                        loadTrainers()
                     }
                 }
             } catch (e: Exception) {
@@ -171,21 +173,28 @@ class TrainerAdapter(private val trainers: List<Trainer>) : RecyclerView.Adapter
         holder.tvName.text = trainer.name
         holder.tvInfo.text = trainer.info
         
-        // Calculate progress based on default max 10
-        val currentClients = trainer.memberCount
-        val maxClients = 10
-        val progressPercent = (currentClients.toFloat() / maxClients * 100).toInt()
-        holder.pbLoad.progress = progressPercent
-        
-        val color = when {
-            progressPercent < 40 -> Color.GREEN
-            progressPercent < 70 -> Color.parseColor("#FFA500")
-            else -> Color.RED
+        if (trainer.load == -1) {
+            holder.pbLoad.progress = 0
+            holder.pbLoad.alpha = 0.3f
+            holder.tvEnrolled.text = "—"
+        } else {
+            // Calculate progress based on default max 10
+            val currentClients = trainer.memberCount
+            val maxClients = 10
+            val progressPercent = (currentClients.toFloat() / maxClients * 100).toInt()
+            holder.pbLoad.progress = progressPercent
+            holder.pbLoad.alpha = 1.0f
+            
+            val color = when {
+                progressPercent < 40 -> Color.GREEN
+                progressPercent < 70 -> Color.parseColor("#FFA500")
+                else -> Color.RED
+            }
+            holder.pbLoad.progressTintList = ColorStateList.valueOf(color)
+            holder.tvEnrolled.text = "$currentClients / $maxClients"
         }
-        holder.pbLoad.progressTintList = ColorStateList.valueOf(color)
 
         holder.tvSalary.text = trainer.salary
-        holder.tvEnrolled.text = "$currentClients / $maxClients"
         holder.tvExp.text = trainer.experience
 
         holder.itemView.setOnClickListener {

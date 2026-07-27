@@ -103,10 +103,10 @@ class OwnerOnboardingFragment : Fragment() {
                     btn.isEnabled = true
 
                     if (response.isSuccessful) {
-                        val gym = response.body()
-                        if (gym != null) {
-                            sessionManager.setGymId(gym.id)
-                            sessionManager.setOwnerGymName(gym.gymName)
+                        val body = response.body()
+                        if (body != null) {
+                            sessionManager.setGymId(body.gymId)
+                            sessionManager.setOwnerGymName(request.gymName)
                             sessionManager.setOnboardingComplete(true)
                             
                             Toast.makeText(requireContext(), "Gym Established Successfully!", Toast.LENGTH_SHORT).show()

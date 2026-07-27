@@ -29,8 +29,9 @@
                 android:layout_weight="1"
                 android:background="#2F80ED"
                 android:gravity="center"
-                android:text="@string/tab_equipments"
+                android:text="Preview"
                 android:textColor="#FFFFFF"
+                android:textSize="12sp"
                 android:textStyle="bold" />
             <TextView
                 android:layout_width="0dp"

@@ -125,4 +125,15 @@
         app:cornerRadius="12dp"
         app:layout_constraintTop_toBottomOf="@id/glExperience" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="* Fitness level saved on this device"
+        android:textColor="#757575"
+        android:textSize="10sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnCompleteOnboarding" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

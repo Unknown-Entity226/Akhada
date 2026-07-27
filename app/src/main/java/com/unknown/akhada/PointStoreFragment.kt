@@ -5,12 +5,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.unknown.akhada.data.SessionManager
+import com.unknown.akhada.network.RetrofitClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PointStoreFragment : Fragment() {
 
     private lateinit var sessionManager: SessionManager
+    private lateinit var tvPoints: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -24,14 +31,37 @@ class PointStoreFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         sessionManager = SessionManager(requireContext())
 
-        val tvPoints = view.findViewById<TextView>(R.id.tvYourPoints)
-        tvPoints.text = getString(R.string.points_format, sessionManager.getPoints())
+        tvPoints = view.findViewById(R.id.tvYourPoints)
+        tvPoints.text = getString(R.string.points_format, 0)
 
         view.findViewById<View>(R.id.cardGetPoints).setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragmentContainer, TasksListFragment())
                 .addToBackStack(null)
                 .commit()
+        }
+
+        loadPoints()
+    }
+
+    private fun loadPoints() {
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val response = RetrofitClient.apiService.getMyRewards()
+                withContext(Dispatchers.Main) {
+                    if (response.isSuccessful) {
+                        val rewards = response.body() ?: emptyList()
+                        val totalPoints = rewards.sumOf { it.points }
+                        tvPoints.text = getString(R.string.points_format, totalPoints)
+                    } else {
+                        Toast.makeText(requireContext(), "Failed to sync points", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(requireContext(), "Points sync failed", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 }
