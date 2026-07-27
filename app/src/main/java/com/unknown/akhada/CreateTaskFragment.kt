@@ -42,13 +42,13 @@ class CreateTaskFragment : Fragment() {
             val difficulty = spinnerDifficulty.text.toString()
 
             if (name.isEmpty() || desc.isEmpty() || points.isEmpty() || difficulty.isEmpty()) {
-                Toast.makeText(requireContext(), "Please fill all fields before publishing", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_fill_all_fields_publish), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             // Mockup Persistence Logic
             android.util.Log.d("CreateTask", "Task Published: $name, $difficulty, $points pts")
-            Toast.makeText(requireContext(), "Challenge Dispatched Successfully!", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), getString(R.string.msg_challenge_dispatched), Toast.LENGTH_LONG).show()
             
             // Return to Owner Portal
             parentFragmentManager.popBackStack()

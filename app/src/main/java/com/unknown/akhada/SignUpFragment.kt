@@ -66,25 +66,25 @@ class SignUpFragment : Fragment() {
             // Step 1: Input Boundary Validation
 
             if (name.isEmpty() || email.isEmpty() || phone.isEmpty() || password.isEmpty() || ageStr.isEmpty() || genderRaw.isEmpty()) {
-                Toast.makeText(requireContext(), "Please fill all registration fields", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_fill_all_fields), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             // Email Format Check
             if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                tilEmail.error = "Invalid email format"
+                tilEmail.error = getString(R.string.error_invalid_email)
                 return@setOnClickListener
             } else tilEmail.error = null
 
             // Strict Fix: 10-digit Phone Validation
             if (phone.length != 10 || !phone.all { it.isDigit() }) {
-                tilPhone.error = "Phone number must be exactly 10 digits"
+                tilPhone.error = getString(R.string.error_phone_digits)
                 return@setOnClickListener
             } else tilPhone.error = null
 
             // Strict Fix: 8-character Password Constraint
             if (password.length < 8) {
-                tilPassword.error = "Password must be at least 8 characters long"
+                tilPassword.error = getString(R.string.error_password_length)
                 etPassword.requestFocus()
                 return@setOnClickListener
             } else tilPassword.error = null
@@ -92,7 +92,7 @@ class SignUpFragment : Fragment() {
             // Age Validation (10 - 100)
             val age = ageStr.toIntOrNull() ?: 0
             if (age < 10 || age > 100) {
-                Toast.makeText(requireContext(), "Age must be between 10 and 100", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_age_range), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -137,7 +137,7 @@ class SignUpFragment : Fragment() {
 
                     if (response.isSuccessful) {
                         initializeFreshAccountState(payload)
-                        Toast.makeText(requireContext(), "Registration Successful! Welcome to Akhada.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), getString(R.string.msg_registration_success), Toast.LENGTH_LONG).show()
                         
                         if (payload.role == SessionManager.ROLE_OWNER) {
                             parentFragmentManager.beginTransaction()
@@ -151,12 +151,12 @@ class SignUpFragment : Fragment() {
                         val rawBody = response.errorBody()?.string()
                         val serverMessage = extractErrorMessage(rawBody)
                         val prefix = when (response.code()) {
-                            400 -> "Registration Failed (400)"
-                            422 -> "Validation Error (422)"
-                            in 500..599 -> "Server Error (${response.code()})"
-                            else -> "Registration Failed (${response.code()})"
+                            400 -> getString(R.string.label_reg_failed, 400)
+                            422 -> getString(R.string.label_validation_err, 422)
+                            in 500..599 -> getString(R.string.label_server_err, response.code())
+                            else -> getString(R.string.label_reg_failed, response.code())
                         }
-                        Toast.makeText(requireContext(), "$prefix: $serverMessage", Toast.LENGTH_LONG).show()
+                        Toast.makeText(requireContext(), getString(R.string.error_server_msg, prefix, serverMessage), Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (_: Exception) {
@@ -164,7 +164,7 @@ class SignUpFragment : Fragment() {
                     progress.visibility = View.GONE
                     btn.isEnabled = true
                     btn.alpha = 1.0f
-                    Toast.makeText(requireContext(), "Network Link Failure: Check Server Connectivity", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_network_link_failure), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -177,7 +177,7 @@ class SignUpFragment : Fragment() {
      * This pulls a human-readable message out of either.
      */
     private fun extractErrorMessage(rawBody: String?): String {
-        if (rawBody.isNullOrBlank()) return "No details returned by server"
+        if (rawBody.isNullOrBlank()) return getString(R.string.error_no_server_details)
 
         return try {
             val json = org.json.JSONObject(rawBody)

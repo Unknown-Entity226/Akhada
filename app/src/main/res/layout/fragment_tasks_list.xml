@@ -14,7 +14,7 @@
         android:background="#33FFFFFF"
         android:paddingHorizontal="8dp"
         android:paddingVertical="2dp"
-        android:text="Preview Feature"
+        android:text="@string/label_preview_feature"
         android:textColor="#BDBDBD"
         android:textSize="10sp"
         app:layout_constraintEnd_toEndOf="parent"

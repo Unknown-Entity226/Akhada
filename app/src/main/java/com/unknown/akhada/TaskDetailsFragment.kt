@@ -29,7 +29,7 @@ class TaskDetailsFragment : Fragment() {
         view.findViewById<TextView>(R.id.tvPointsAllocated).text = getString(R.string.points_allocated, 50)
 
         view.findViewById<View>(R.id.btnCompleteTask).setOnClickListener {
-            Toast.makeText(requireContext(), "Verification sent to trainer!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.msg_verification_sent), Toast.LENGTH_SHORT).show()
             parentFragmentManager.popBackStack()
         }
     }

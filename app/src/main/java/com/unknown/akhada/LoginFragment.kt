@@ -41,13 +41,13 @@ class LoginFragment : Fragment() {
                 if (name.isNotEmpty() && email.isNotEmpty() && pass.isNotEmpty()) {
                     layoutOtp.visibility = View.VISIBLE
                     btnSendOtp.visibility = View.GONE
-                    Toast.makeText(requireContext(), "OTP Sent: 1234", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.msg_otp_sent), Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(requireContext(), "Please fill Name, Email, and Password", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_fill_login), Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                Toast.makeText(requireContext(), "Error initializing auth state", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_init_auth), Toast.LENGTH_SHORT).show()
             }
         }
         
@@ -69,11 +69,11 @@ class LoginFragment : Fragment() {
                     // Dispatch to Activity Controller for Network Execution
                     (activity as? LoginActivity)?.performLogin(name, email, pass)
                 } else {
-                    Toast.makeText(requireContext(), "Invalid OTP Security Code", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_invalid_otp), Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
-                Toast.makeText(requireContext(), "Session caching failure", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_session_cache), Toast.LENGTH_SHORT).show()
             }
         }
     }

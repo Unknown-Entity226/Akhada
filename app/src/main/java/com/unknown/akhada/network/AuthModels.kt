@@ -65,4 +65,5 @@ data class RegisterResponse(
 data class LoginResponse(
     @SerializedName("access_token") val accessToken: String,
     @SerializedName("token_type") val tokenType: String,
+    @SerializedName("role") val role: String,
 )

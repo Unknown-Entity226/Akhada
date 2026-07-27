@@ -21,6 +21,7 @@ class SessionManager(context: Context) {
         private const val KEY_FITNESS_LEVEL = "user_fitness_level"
         private const val KEY_IMAGE_URI = "user_image_uri"
         private const val KEY_POINTS = "user_points"
+        private const val KEY_ROLE = "user_role"
         private const val KEY_USER_ROLE = "user_role"
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         private const val KEY_WORKOUTS_COUNT = "workouts_count"
@@ -63,6 +64,18 @@ class SessionManager(context: Context) {
         }
     }
 
+    /**
+     * Save comprehensive user session data including role.
+     */
+    fun saveUserData(email: String, token: String, role: String) {
+        prefs.edit {
+            putBoolean(KEY_IS_LOGGED_IN, true)
+            putString(KEY_EMAIL, email)
+            putString(KEY_TOKEN, token)
+            putString(KEY_ROLE, role)
+        }
+    }
+
     // --- Core Credentials ---
 
     fun setUsername(name: String) {
@@ -93,7 +106,7 @@ class SessionManager(context: Context) {
         prefs.edit { putString(KEY_USER_ROLE, role) }
     }
 
-    fun getUserRole(): String? = prefs.getString(KEY_USER_ROLE, null)
+    fun getUserRole(): String? = prefs.getString(KEY_ROLE, null)
 
     // --- Demographic parameters (Member) ---
 

@@ -84,13 +84,13 @@ class LoginActivity : AppCompatActivity() {
                         Toast.makeText(this@LoginActivity, errorMsg, Toast.LENGTH_LONG).show()
                     }
                 }
-            } catch (_: IOException) {
+            } catch (e: IOException) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@LoginActivity, "Gateway Timeout. Check local Wi-Fi.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@LoginActivity, "Gateway Timeout. Check local Wi-Fi.${e.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@LoginActivity, "Critical Connection Failure", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@LoginActivity, "Critical Connection Failure ${e.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }

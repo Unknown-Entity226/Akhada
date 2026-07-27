@@ -1,6 +1,7 @@
 package com.unknown.akhada
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,6 +19,10 @@ import com.unknown.akhada.network.RetrofitClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.IOException
+
+private const val TAG = "OwnerOnboarding_Debug"
 
 class OwnerOnboardingFragment : Fragment() {
 
@@ -40,13 +45,14 @@ class OwnerOnboardingFragment : Fragment() {
         val etCity = view.findViewById<TextInputEditText>(R.id.etCity)
         val etContact = view.findViewById<TextInputEditText>(R.id.etContact)
         val etFee = view.findViewById<TextInputEditText>(R.id.etFee)
+        // actvPricingTier is kept in UI but ignored in network payload as backend handles tiers now.
         val actvPricingTier = view.findViewById<AutoCompleteTextView>(R.id.actvPricingTier)
         val etOpeningTime = view.findViewById<TextInputEditText>(R.id.etOpeningTime)
         val etClosingTime = view.findViewById<TextInputEditText>(R.id.etClosingTime)
         val btnSubmit = view.findViewById<Button>(R.id.btnSubmitOwner)
         val progress = view.findViewById<ProgressBar>(R.id.onboardingProgress)
 
-        // Set up Pricing Tier Dropdown
+        // Set up Pricing Tier Dropdown (Optional visual UI only)
         val tiers = arrayOf("budget", "mid-tier", "elite")
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, tiers)
         actvPricingTier.setAdapter(adapter)
@@ -58,33 +64,32 @@ class OwnerOnboardingFragment : Fragment() {
             val city = etCity.text.toString().trim()
             val contact = etContact.text.toString().trim()
             val feeStr = etFee.text.toString().trim()
-            val pricingTier = actvPricingTier.text.toString().trim()
             val opening = etOpeningTime.text.toString().trim()
             val closing = etClosingTime.text.toString().trim()
 
-            if (gymName.isEmpty() || description.isEmpty() || address.isEmpty() || city.isEmpty() ||
-                contact.isEmpty() || feeStr.isEmpty() || pricingTier.isEmpty() || opening.isEmpty() || closing.isEmpty()) {
-                Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
+            // Database strictly requires gymName, others are optional.
+            if (gymName.isEmpty()) {
+                Toast.makeText(requireContext(), "Gym Name is required.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
-            val fee = feeStr.toIntOrNull() ?: 0
-            
+            val fee = feeStr.toIntOrNull()
+
+            // Map empty strings to null for PostgreSQL compatibility
             val gymCreateRequest = GymCreate(
                 gymName = gymName,
-                description = description,
-                address = address,
-                city = city,
-                contactNumber = contact,
+                description = description.ifEmpty { null },
+                address = address.ifEmpty { null },
+                city = city.ifEmpty { null },
+                contactNumber = contact.ifEmpty { null },
                 monthlyFee = fee,
-                openingTime = opening,
-                closingTime = closing,
-                latitude = 0.0, // Default for now
-                longitude = 0.0, // Default for now
-                pricingTier = pricingTier,
-                currentTrainerLoad = "low"
+                openingTime = opening.ifEmpty { null },
+                closingTime = closing.ifEmpty { null },
+                latitude = null,
+                longitude = null
             )
 
+            Log.d(TAG, "Dispatching GymCreate Payload: $gymCreateRequest")
             performGymCreation(gymCreateRequest, btnSubmit, progress)
         }
     }
@@ -98,29 +103,58 @@ class OwnerOnboardingFragment : Fragment() {
 
             try {
                 val response = RetrofitClient.apiService.createGym(request)
+                Log.d(TAG, "Server responded with HTTP Code: ${response.code()}")
+
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
                     btn.isEnabled = true
 
-                    if (response.isSuccessful) {
-                        val body = response.body()
-                        if (body != null) {
-                            sessionManager.setGymId(body.gymId)
-                            sessionManager.setOwnerGymName(request.gymName)
-                            sessionManager.setOnboardingComplete(true)
-                            
-                            Toast.makeText(requireContext(), "Gym Established Successfully!", Toast.LENGTH_SHORT).show()
-                            (activity as? LoginActivity)?.completeOnboarding(SessionManager.ROLE_OWNER)
-                        }
+                    if (response.isSuccessful && response.body() != null) {
+                        val body = response.body()!!
+                        Log.d(TAG, "Gym Created Successfully! ID: ${body.gymId}")
+
+                        sessionManager.setGymId(body.gymId)
+                        sessionManager.setOwnerGymName(request.gymName)
+                        sessionManager.setOnboardingComplete(true)
+
+                        Toast.makeText(requireContext(), getString(R.string.msg_gym_established), Toast.LENGTH_SHORT).show()
+                        (activity as? LoginActivity)?.completeOnboarding(SessionManager.ROLE_OWNER)
+
                     } else {
-                        Toast.makeText(requireContext(), "Failed to create gym: ${response.code()}", Toast.LENGTH_LONG).show()
+                        // Advanced Error Extraction
+                        val errorBodyString = response.errorBody()?.string() ?: ""
+                        Log.e(TAG, "HTTP FAILED [${response.code()}]. Body: $errorBodyString")
+
+                        var serverDetail = ""
+                        try {
+                            if (errorBodyString.startsWith("{")) {
+                                serverDetail = JSONObject(errorBodyString).optString("detail", "")
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Could not parse error JSON", e)
+                        }
+
+                        val errorMsg = when (response.code()) {
+                            422 -> "Validation Error: $errorBodyString" // Prints exact missing fields
+                            401, 403 -> "Session Expired. Please log in again."
+                            else -> "Failed to create gym (${response.code()}): $serverDetail"
+                        }
+                        Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_LONG).show()
                     }
                 }
-            } catch (e: Exception) {
+            } catch (e: IOException) {
+                Log.e(TAG, "Network/IOException!", e)
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
                     btn.isEnabled = true
-                    Toast.makeText(requireContext(), "Network error: ${e.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(requireContext(), "Network Error: Cannot reach server.", Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Critical Exception during Gym Creation", e)
+                withContext(Dispatchers.Main) {
+                    progress.visibility = View.GONE
+                    btn.isEnabled = true
+                    Toast.makeText(requireContext(), "App Error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }

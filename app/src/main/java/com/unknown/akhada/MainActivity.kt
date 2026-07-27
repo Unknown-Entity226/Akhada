@@ -38,10 +38,16 @@ class MainActivity : AppCompatActivity() {
         val mainView = findViewById<View>(R.id.main)
         val bottomNavigation = findViewById<BottomNavigationView>(R.id.bottomNavigation)
         
-        // Handle Owner specific navigation
-        if (sessionManager.getUserRole() == SessionManager.ROLE_OWNER) {
+        val role = sessionManager.getUserRole()
+        val gymId = sessionManager.getGymId()
+
+        // Handle Dynamic Navigation Routing
+        if (role == SessionManager.ROLE_OWNER) {
             bottomNavigation.menu.clear()
             bottomNavigation.inflateMenu(R.menu.owner_bottom_nav_menu)
+        } else {
+            bottomNavigation.menu.clear()
+            bottomNavigation.inflateMenu(R.menu.bottom_nav_menu)
         }
         
         ViewCompat.setOnApplyWindowInsetsListener(mainView) { _, insets ->
@@ -102,8 +108,12 @@ class MainActivity : AppCompatActivity() {
 
         // Set default fragment
         if (savedInstanceState == null) {
-            if (sessionManager.getUserRole() == SessionManager.ROLE_OWNER) {
-                bottomNavigation.selectedItemId = R.id.nav_owner_gym
+            if (role == SessionManager.ROLE_OWNER) {
+                if (gymId == null) {
+                    replaceFragment(OwnerOnboardingFragment())
+                } else {
+                    bottomNavigation.selectedItemId = R.id.nav_owner_gym
+                }
             } else {
                 bottomNavigation.selectedItemId = R.id.nav_home
             }

@@ -38,7 +38,7 @@
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Trainer Name"
+            android:hint="@string/hint_full_name"
             app:boxStrokeColor="#1A73E8">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -54,7 +54,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Specialization"
+            android:hint="@string/hint_specialization"
             app:boxStrokeColor="#1A73E8">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -70,7 +70,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Contact Number"
+            android:hint="@string/hint_phone"
             app:boxStrokeColor="#1A73E8">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -86,7 +86,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:hint="Experience (Years)"
+            android:hint="@string/hint_experience_years"
             app:boxStrokeColor="#1A73E8">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -102,7 +102,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
-            android:text="Save Trainer"
+            android:text="@string/btn_save_trainer"
             app:cornerRadius="8dp" />
     </LinearLayout>
 
@@ -111,7 +111,7 @@
         style="@style/Widget.MaterialComponents.Button.TextButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="+ ADD TRAINER"
+        android:text="@string/btn_add_trainer_toggle"
         android:textColor="#1A73E8"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

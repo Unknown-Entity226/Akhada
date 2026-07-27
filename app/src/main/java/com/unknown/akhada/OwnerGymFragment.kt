@@ -61,7 +61,7 @@ class OwnerGymFragment : Fragment() {
     private fun loadDashboardData() {
         val gymId = sessionManager.getGymId()
         if (gymId == null) {
-            Toast.makeText(requireContext(), "No Gym associated with this account", Toast.LENGTH_LONG).show()
+            Toast.makeText(requireContext(), getString(R.string.label_no_gym_joined), Toast.LENGTH_LONG).show()
             return
         }
 
@@ -82,13 +82,13 @@ class OwnerGymFragment : Fragment() {
                             setupRecentMembersList(dashboard.recentMembers)
                         }
                     } else {
-                        Toast.makeText(requireContext(), "Failed to load dashboard: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.error_server_handshake, response.code()), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Network Error: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_network, e.message), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -108,7 +108,7 @@ class OwnerGymFragment : Fragment() {
                     setTextColor(android.graphics.Color.WHITE)
                 }
                 holder.itemView.findViewById<TextView>(android.R.id.text2).apply {
-                    text = "${member.planName} • ${member.status}"
+                    text = getString(R.string.member_plan_status_format, member.planName, member.status)
                     setTextColor(android.graphics.Color.GRAY)
                 }
             }

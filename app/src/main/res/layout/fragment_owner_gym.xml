@@ -16,7 +16,7 @@
             android:id="@+id/tvDashboardTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Command Center"
+            android:text="@string/title_command_center"
             android:textColor="#FFFFFF"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -49,7 +49,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Members"
+                        android:text="@string/menu_owner_members"
                         android:textColor="#BDBDBD"
                         android:textSize="12sp" />
 
@@ -57,7 +57,7 @@
                         android:id="@+id/tvTotalMembers"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="--"
+                        android:text="@string/placeholder_dash"
                         android:textColor="#FFFFFF"
                         android:textSize="24sp"
                         android:textStyle="bold" />
@@ -81,7 +81,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Trainers"
+                        android:text="@string/menu_owner_trainers"
                         android:textColor="#BDBDBD"
                         android:textSize="12sp" />
 
@@ -89,7 +89,7 @@
                         android:id="@+id/tvTotalTrainers"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="--"
+                        android:text="@string/placeholder_dash"
                         android:textColor="#FFFFFF"
                         android:textSize="24sp"
                         android:textStyle="bold" />
@@ -125,14 +125,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Revenue"
+                        android:text="@string/label_revenue"
                         android:textColor="#BDBDBD"
                         android:textSize="12sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Coming Soon"
+                        android:text="@string/label_coming_soon"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -157,14 +157,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Capacity"
+                        android:text="@string/label_capacity"
                         android:textColor="#BDBDBD"
                         android:textSize="12sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Coming Soon"
+                        android:text="@string/label_coming_soon"
                         android:textColor="#FFFFFF"
                         android:textSize="14sp" />
                 </LinearLayout>
@@ -177,7 +177,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="Recent Sign-ups"
+            android:text="@string/title_recent_signups"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
             android:textStyle="bold"
@@ -207,7 +207,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
-            android:contentDescription="Add New Trainer"
+            android:contentDescription="@string/desc_add_trainer"
             android:src="@drawable/ic_plus"
             app:backgroundTint="#1A73E8"
             app:layout_constraintBottom_toBottomOf="parent"

@@ -4,21 +4,20 @@ import com.google.gson.annotations.SerializedName
 
 /**
  * Data model for creating a new Gym.
+ * Note: Computed fields like pricing_tier, trainer_load, and rating are omitted
+ * as they are generated server-side or via Google Places.
  */
 data class GymCreate(
     @SerializedName("gym_name") val gymName: String,
-    @SerializedName("description") val description: String,
-    @SerializedName("address") val address: String,
-    @SerializedName("city") val city: String,
-    @SerializedName("contact_number") val contactNumber: String,
-    @SerializedName("monthly_fee") val monthlyFee: Int,
-    @SerializedName("opening_time") val openingTime: String, // HH:MM:SS
-    @SerializedName("closing_time") val closingTime: String, // HH:MM:SS
-    @SerializedName("latitude") val latitude: Double,
-    @SerializedName("longitude") val longitude: Double,
-    @SerializedName("pricing_tier") val pricingTier: String, // budget | mid-tier | elite
-    @SerializedName("current_trainer_load") val currentTrainerLoad: String, // low | moderate | active
-    @SerializedName("rating") val rating: Double = 0.0
+    @SerializedName("description") val description: String? = null,
+    @SerializedName("address") val address: String? = null,
+    @SerializedName("city") val city: String? = null,
+    @SerializedName("contact_number") val contactNumber: String? = null,
+    @SerializedName("monthly_fee") val monthlyFee: Int? = null,
+    @SerializedName("opening_time") val openingTime: String? = null, // "HH:MM:SS"
+    @SerializedName("closing_time") val closingTime: String? = null, // "HH:MM:SS"
+    @SerializedName("latitude") val latitude: Double? = null,
+    @SerializedName("longitude") val longitude: Double? = null
 )
 
 /**
@@ -31,6 +30,7 @@ data class GymCreateResponse(
 
 /**
  * Response for Gym creation/retrieval.
+ * Matches the PostgreSQL "gyms" table schema.
  */
 data class GymResponse(
     @SerializedName("id") val id: Int,
@@ -45,14 +45,11 @@ data class GymResponse(
     @SerializedName("closing_time") val closingTime: String,
     @SerializedName("latitude") val latitude: Double,
     @SerializedName("longitude") val longitude: Double,
-    @SerializedName("pricing_tier") val pricingTier: String,
-    @SerializedName("current_trainer_load") val currentTrainerLoad: String,
-    @SerializedName("rating") val rating: Double,
     @SerializedName("created_at") val createdAt: String
 )
 
 /**
- * Gym Dashboard response.
+ * Gym Dashboard response for Owner Command Center.
  */
 data class DashboardResponse(
     @SerializedName("gym_id") val gymId: Int,
@@ -76,7 +73,7 @@ data class RecentMember(
     @SerializedName("email") val email: String,
     @SerializedName("membership_plan_id") val membershipPlanId: Int,
     @SerializedName("plan_name") val planName: String,
-    @SerializedName("status") val status: String, // active | cancelled
+    @SerializedName("status") val status: String, // "active" | "cancelled"
     @SerializedName("joined_at") val joinedAt: String
 )
 
@@ -108,7 +105,8 @@ data class TrainerListItem(
     @SerializedName("trainer_name") val trainerName: String,
     @SerializedName("specialization") val specialization: String,
     @SerializedName("contact_number") val contactNumber: String,
-    @SerializedName("experience_years") val experienceYears: Int
+    @SerializedName("experience_years") val experienceYears: Int,
+    @SerializedName("created_at") val createdAt: String
 )
 
 /**
@@ -132,10 +130,15 @@ data class RewardItem(
 )
 
 /**
- * User membership purchase request.
+ * User membership purchase request (Joining a Gym).
+ * Aligned with user_memberships table requirements.
  */
 data class UserMembershipPurchaseRequest(
-    @SerializedName("membership_plan_id") val membershipPlanId: Int
+    @SerializedName("user_id") val userId: Int,
+    @SerializedName("gym_id") val gymId: Int,
+    @SerializedName("start_date") val startDate: String, // "YYYY-MM-DD"
+    @SerializedName("end_date") val endDate: String,     // "YYYY-MM-DD"
+    @SerializedName("status") val status: String = "active"
 )
 
 /**

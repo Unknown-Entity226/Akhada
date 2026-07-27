@@ -3,6 +3,7 @@ package com.unknown.akhada
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,7 +29,6 @@ import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import android.util.Log
 import com.unknown.akhada.data.SessionManager
 import com.unknown.akhada.network.GymDiscoveryFilters
 import com.unknown.akhada.network.GymDiscoveryRequest
@@ -55,7 +55,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
     private lateinit var btnRetryMap: View
     private lateinit var sessionManager: SessionManager
     private var selectedGym: GymDiscoveryResult? = null
-    
+
     // BottomSheet Views
     private lateinit var tvBsGymName: TextView
     private lateinit var tvBsGymAddress: TextView
@@ -71,7 +71,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         ActivityResultContracts.RequestPermission(),
     ) { isGranted: Boolean ->
         if (isGranted) startMapProcess()
-        else Toast.makeText(requireContext(), "Location access is required.", Toast.LENGTH_LONG).show()
+        else Toast.makeText(requireContext(), getString(R.string.error_location_required), Toast.LENGTH_LONG).show()
     }
 
     override fun onCreateView(
@@ -87,7 +87,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         sessionManager = SessionManager(requireContext())
         loadingOverlay = view.findViewById(R.id.discoveryLoading)
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
-        
+
         etGymSearch = view.findViewById(R.id.etGymSearch)
         mapErrorState = view.findViewById(R.id.mapErrorState)
         btnRetryMap = view.findViewById(R.id.btnRetryMap)
@@ -135,7 +135,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
     private fun triggerSearch() {
         if (mMap == null) return
-        
+
         if (lastUserLatLng != null) {
             fetchNearbyGyms(lastUserLatLng!!)
         } else {
@@ -150,7 +150,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         }
         hideMapErrorState()
 
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
             == PackageManager.PERMISSION_GRANTED) {
             startMapProcess()
         } else {
@@ -163,7 +163,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
             val info = requireContext().packageManager
                 .getApplicationInfo(requireContext().packageName, PackageManager.GET_META_DATA)
             val key = info.metaData?.getString("com.google.android.geo.API_KEY")
-            
+
             val isConfigured = !key.isNullOrBlank() && key != BuildConfig.MAPS_API_KEY_PLACEHOLDER
             if (!isConfigured) {
                 Log.e("GymDiscovery", "Maps API Key is missing or set to placeholder")
@@ -198,7 +198,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         if (!isAdded) return
         mMap = googleMap
         mMap?.setOnMarkerClickListener(this)
-        
+
         // Visual Detailing: Controls and UI settings
         mMap?.uiSettings?.isZoomControlsEnabled = true
         mMap?.uiSettings?.isCompassEnabled = true
@@ -208,7 +208,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
             mMap?.setMapStyle(MapStyleOptions.loadRawResourceStyle(requireContext(), R.raw.map_style_dark))
         } catch (_: Exception) {}
 
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
             == PackageManager.PERMISSION_GRANTED) {
             mMap?.isMyLocationEnabled = true
         }
@@ -217,7 +217,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
     }
 
     private fun dispatchDiscoverySequence() {
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) 
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
             != PackageManager.PERMISSION_GRANTED) {
             // Check for saved location if GPS permission denied or lastLocation null
             trySavedLocation()
@@ -257,8 +257,8 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
     private fun fetchNearbyGyms(coords: LatLng) {
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            withContext(Dispatchers.Main) { 
-                loadingOverlay.visibility = View.VISIBLE 
+            withContext(Dispatchers.Main) {
+                loadingOverlay.visibility = View.VISIBLE
                 bottomSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
             }
 
@@ -266,7 +266,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
                 // Section 2: Assemble updated GymDiscoveryFilters
                 val filters = assembleFilters()
                 val searchQuery = etGymSearch.text.toString().trim().ifEmpty { null }
-                
+
                 val request = GymDiscoveryRequest(
                     latitude = coords.latitude,
                     longitude = coords.longitude,
@@ -274,7 +274,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
                     query = searchQuery,
                     filters = filters
                 )
-                
+
                 val response = RetrofitClient.discoveryApiService.searchNearbyGyms(request)
 
                 withContext(Dispatchers.Main) {
@@ -282,13 +282,13 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
                     if ((response.isSuccessful) && (response.body() != null)) {
                         renderMarkers(response.body()!!.results, coords)
                     } else {
-                        Toast.makeText(requireContext(), "Search Failed: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.error_search_failed, response.code()), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
                     loadingOverlay.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Backend Unreachable", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_backend_unreachable), Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -305,7 +305,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         if (view?.findViewById<Chip>(R.id.chipBalancedLoad)?.isChecked == true) loads.add("balanced")
 
         val openNow = view?.findViewById<Chip>(R.id.chipOpenNow)?.isChecked == true
-        
+
         var gender: String? = null
         if (view?.findViewById<Chip>(R.id.chipMenOnly)?.isChecked == true) gender = "men"
         if (view?.findViewById<Chip>(R.id.chipWomenOnly)?.isChecked == true) gender = "women"
@@ -320,7 +320,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
     private fun renderMarkers(results: List<GymDiscoveryResult>, userPos: LatLng) {
         mMap?.clear()
-        
+
         results.forEach { gym ->
             val pos = LatLng(gym.latitude, gym.longitude)
             val options = MarkerOptions().position(pos).title(gym.gymName)
@@ -340,78 +340,69 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
         mMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(userPos, 13f))
     }
 
+    /**
+     * Calculates dynamic membership dates and sends the enrollment POST request.
+     */
     private fun enrollInGym() {
         val gym = selectedGym ?: return
+        val gymId = gym.gymId ?: return // Safety check, only allow enrollment in DB gyms
+
         val userId = sessionManager.getUserId()
         if (userId == -1) {
-            Toast.makeText(requireContext(), "Please login first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.title_login), Toast.LENGTH_SHORT).show()
             return
         }
 
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             withContext(Dispatchers.Main) { loadingOverlay.visibility = View.VISIBLE }
             try {
-                // Step 1: Fetch plans for this gym (or all plans and filter)
-                val responsePlans = RetrofitClient.apiService.getMembershipPlans()
-                withContext(Dispatchers.Main) {
-                    if (responsePlans.isSuccessful) {
-                        val allPlans = responsePlans.body() ?: emptyList()
-                        // Since there's no gym_id filter on backend yet, we pick a relevant plan
-                        // or just show a picker. For MVP, we'll pick the first one available.
-                        if (allPlans.isNotEmpty()) {
-                            performPurchase(allPlans[0].id, gym)
-                        } else {
-                            loadingOverlay.visibility = View.GONE
-                            Toast.makeText(requireContext(), "No membership plans found", Toast.LENGTH_SHORT).show()
-                        }
-                    } else {
-                        loadingOverlay.visibility = View.GONE
-                        Toast.makeText(requireContext(), "Error fetching plans", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    loadingOverlay.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Connection failure", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
+                // Calculate Exact ISO Dates
+                val formatter = DateTimeFormatter.ISO_LOCAL_DATE
+                val startDateStr = LocalDate.now().format(formatter)
+                val endDateStr = LocalDate.now().plusDays(30).format(formatter)
 
-    private fun performPurchase(planId: Int, gym: GymDiscoveryResult) {
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val request = UserMembershipPurchaseRequest(membershipPlanId = planId)
+                // Assemble payload to match PostgreSQL `user_memberships` requirements
+                val request = UserMembershipPurchaseRequest(
+                    userId = userId,
+                    gymId = gymId,
+                    startDate = startDateStr,
+                    endDate = endDateStr,
+                    status = "active"
+                )
+
+                // Send the POST request to our API
                 val response = RetrofitClient.apiService.purchaseMembership(request)
-                
+
                 withContext(Dispatchers.Main) {
                     loadingOverlay.visibility = View.GONE
                     if (response.isSuccessful) {
-                        sessionManager.setGymId(gym.gymId)
+                        // Success! Update UI states
+                        sessionManager.setGymId(gymId)
                         sessionManager.setJoinedGymName(gym.gymName)
-                        Toast.makeText(requireContext(), "Purchased membership for ${gym.gymName}!", Toast.LENGTH_SHORT).show()
-                        
+                        Toast.makeText(requireContext(), "Successfully Enrolled in ${gym.gymName}!", Toast.LENGTH_SHORT).show()
+
+                        // Destroy discovery layer and route user back to their active dashboard
                         parentFragmentManager.beginTransaction()
                             .replace(R.id.fragmentContainer, HomeFragment())
                             .commit()
                     } else {
-                        Toast.makeText(requireContext(), "Purchase failed: ${response.code()}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.error_server_handshake, response.code()), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     loadingOverlay.visibility = View.GONE
-                    Toast.makeText(requireContext(), "Error connecting to server", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_critical_connection), Toast.LENGTH_SHORT).show()
                 }
             }
         }
     }
 
     override fun onMarkerClick(marker: Marker): Boolean {
-        // Step 2: Crash-Proof Click Listener Logic
+        // Safe casting to prevent App Crash on marker clicks
         val gym = marker.tag as? GymDiscoveryResult ?: return false
         selectedGym = gym
-        
+
         try {
             // Safe UI Binding with Null Fallbacks
             tvBsGymName.text = gym.gymName
@@ -419,7 +410,7 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
             tvBsRating.text = getString(R.string.rating_format, gym.googleRating?.toString() ?: "N/A")
             tvBsPrice.text = getString(R.string.price_monthly_format, gym.monthlyFee?.toString() ?: "N/A")
             chipBsLoad.text = getString(R.string.load_format, gym.trainerLoad ?: "Balanced")
-            
+
             // Only partnered gyms (present in our PostgreSQL database) can be enrolled in.
             // Unpartnered gyms are Google Places results with no local gym_id.
             if (gym.gymId != null) {
@@ -434,15 +425,15 @@ class GymDiscoveryFragment : Fragment(), OnMapReadyCallback, GoogleMap.OnMarkerC
 
             // Expand BottomSheet safely
             bottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
-            
+
             // Move camera slightly above the clicked marker for better visibility
             mMap?.animateCamera(CameraUpdateFactory.newLatLng(marker.position))
-            
+
         } catch (e: Exception) {
             Log.e("GymMapCrash", "Error expanding gym details", e)
             Toast.makeText(requireContext(), gym.gymName, Toast.LENGTH_SHORT).show()
         }
-        
+
         return true // Return true to indicate we consumed the marker click event
     }
 

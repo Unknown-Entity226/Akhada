@@ -59,14 +59,14 @@ class EditProfileFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.rowEditName).setOnClickListener {
-            showEditDialog("Edit Name", sessionManager.getUsername()) { newValue ->
+            showEditDialog(getString(R.string.label_edit_name), sessionManager.getUsername()) { newValue ->
                 sessionManager.setUsername(newValue)
                 tvName.text = newValue
             }
         }
 
         view.findViewById<View>(R.id.rowEditAge).setOnClickListener {
-            showEditDialog("Edit Age", sessionManager.getAge(), InputType.TYPE_CLASS_NUMBER) { newValue ->
+            showEditDialog(getString(R.string.label_edit_age), sessionManager.getAge(), InputType.TYPE_CLASS_NUMBER) { newValue ->
                 sessionManager.setAge(newValue)
                 tvAge.text = newValue
             }
@@ -75,7 +75,7 @@ class EditProfileFragment : Fragment() {
         view.findViewById<View>(R.id.rowEditGender).setOnClickListener {
             val genders = arrayOf("Male", "Female", "Other")
             AlertDialog.Builder(requireContext(), R.style.Theme_Akhada)
-                .setTitle("Select Gender")
+                .setTitle(getString(R.string.label_edit_gender))
                 .setItems(genders) { _, which ->
                     val selected = genders[which]
                     sessionManager.setGender(selected)
@@ -85,21 +85,21 @@ class EditProfileFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.rowEditPhone).setOnClickListener {
-            showEditDialog("Edit Phone", sessionManager.getPhone(), InputType.TYPE_CLASS_PHONE) { newValue ->
+            showEditDialog(getString(R.string.label_edit_phone), sessionManager.getPhone(), InputType.TYPE_CLASS_PHONE) { newValue ->
                 sessionManager.setPhone(newValue)
                 tvPhone.text = newValue
             }
         }
 
         view.findViewById<View>(R.id.rowEditEmail).setOnClickListener {
-            showEditDialog("Edit Email", sessionManager.getEmail(), InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) { newValue ->
+            showEditDialog(getString(R.string.label_edit_email), sessionManager.getEmail(), InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS) { newValue ->
                 sessionManager.setEmail(newValue)
                 tvEmail.text = newValue
             }
         }
 
         view.findViewById<View>(R.id.btnSaveProfile).setOnClickListener {
-            Toast.makeText(requireContext(), "Profile Saved Locally on Device", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.msg_profile_saved_local), Toast.LENGTH_SHORT).show()
             (activity as? MainActivity)?.refreshProfileIcon()
             parentFragmentManager.popBackStack()
         }
@@ -139,10 +139,10 @@ class EditProfileFragment : Fragment() {
         AlertDialog.Builder(requireContext(), R.style.Theme_Akhada)
             .setTitle(title)
             .setView(input)
-            .setPositiveButton("Save") { _, _ ->
+            .setPositiveButton(getString(R.string.btn_submit)) { _, _ ->
                 onSave(input.text.toString())
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(getString(android.R.string.cancel), null)
             .show()
     }
 }

@@ -28,7 +28,7 @@ class ProfileParametersFragment : Fragment() {
         if (isGranted) {
             fetchRealLocation()
         } else {
-            Toast.makeText(requireContext(), "Location permission denied", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.error_location_denied), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -83,12 +83,12 @@ class ProfileParametersFragment : Fragment() {
                     etLocation.setText(locStr)
                     Toast.makeText(requireContext(), getString(R.string.status_location_synced), Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(requireContext(), "Unable to fetch location parameters", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_fetch_location), Toast.LENGTH_SHORT).show()
                 }
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            Toast.makeText(requireContext(), "Location detection failure", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.error_location_failure), Toast.LENGTH_SHORT).show()
         }
     }
 }

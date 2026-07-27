@@ -40,7 +40,7 @@ class MemberExperienceFragment : Fragment() {
                     view.findViewById<View>(cardId).setBackgroundResource(R.drawable.bg_card_dark)
                 }
                 view.findViewById<View>(id).setBackgroundResource(R.drawable.bg_card_selected) // Assume this exists or will be added
-                Toast.makeText(requireContext(), "Selected: $level", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.msg_selected, level), Toast.LENGTH_SHORT).show()
             }
         }
         
@@ -49,7 +49,7 @@ class MemberExperienceFragment : Fragment() {
                 sessionManager.setFitnessLevel(level)
                 (activity as? LoginActivity)?.completeOnboarding(SessionManager.ROLE_MEMBER)
             } ?: run {
-                Toast.makeText(requireContext(), "Please select your experience level", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.error_select_experience), Toast.LENGTH_SHORT).show()
             }
         }
     }

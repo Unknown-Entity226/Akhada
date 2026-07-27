@@ -21,7 +21,7 @@ class TrainerVerificationFragment : Fragment() {
     private val getPdf = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
             selectedFileUri = it
-            tvFileName.text = it.lastPathSegment ?: "Document selected"
+            tvFileName.text = it.lastPathSegment ?: getString(R.string.msg_document_selected)
             tvFileName.setTextColor(android.graphics.Color.WHITE)
             sessionManager.setTrainerCertUri(it.toString())
         }
@@ -50,7 +50,7 @@ class TrainerVerificationFragment : Fragment() {
         btnSubmit.setOnClickListener {
             sessionManager.setTrainerTargetGym(etTargetGym.text.toString())
             AlertDialog.Builder(requireContext(), androidx.appcompat.R.style.Theme_AppCompat_Dialog_Alert)
-                .setTitle("Verification Dispatched")
+                .setTitle(getString(R.string.title_verification_dispatched))
                 .setMessage("Request dispatched to Gym Owner for authorization review.")
                 .setPositiveButton("OK") { _, _ ->
                     (activity as? LoginActivity)?.completeOnboarding(SessionManager.ROLE_TRAINER)

@@ -57,7 +57,7 @@ class TasksListFragment : Fragment() {
         
         adapter = TasksAdapter(allTasks, isLocked) { task ->
             // Handle task click - Navigate to details
-            Toast.makeText(requireContext(), "Selected: ${task.title}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.msg_selected, task.title), Toast.LENGTH_SHORT).show()
         }
         rvTasks.adapter = adapter
     }
@@ -109,7 +109,7 @@ class TasksListFragment : Fragment() {
         
         val isLocked = sessionManager.getPoints() < 1000
         adapter = TasksAdapter(filteredList, isLocked) { task ->
-             Toast.makeText(requireContext(), "Selected: ${task.title}", Toast.LENGTH_SHORT).show()
+             Toast.makeText(requireContext(), getString(R.string.msg_selected, task.title), Toast.LENGTH_SHORT).show()
         }
         view?.findViewById<RecyclerView>(R.id.rvTasks)?.adapter = adapter
     }

@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="48dp"
-        android:text="Trainer Verification (Demo)"
+        android:text="@string/label_trainer_verification_demo"
         android:textColor="#FFFFFF"
         android:textSize="28sp"
         android:textStyle="bold"

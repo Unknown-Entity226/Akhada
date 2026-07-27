@@ -54,12 +54,12 @@ class PointStoreFragment : Fragment() {
                         val totalPoints = rewards.sumOf { it.points }
                         tvPoints.text = getString(R.string.points_format, totalPoints)
                     } else {
-                        Toast.makeText(requireContext(), "Failed to sync points", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.error_sync_points), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "Points sync failed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), getString(R.string.error_points_sync_failed), Toast.LENGTH_SHORT).show()
                 }
             }
         }

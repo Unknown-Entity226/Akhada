@@ -200,4 +200,107 @@
     <string name="label_gym_id_format">Gym ID: %1$s</string>
     <string name="label_no_gym_joined">No gym joined yet</string>
     <string name="label_not_enrolled">Not enrolled with us</string>
+
+    <!-- Additional Task Management -->
+    <string name="title_configure_task">Configure New Sub-Task</string>
+    <string name="hint_task_name">Task Name</string>
+    <string name="hint_task_desc_rules">Task Description Rules</string>
+    <string name="hint_points_allocated">Points to be Allocated</string>
+    <string name="hint_difficulty_tier">Difficulty Tier</string>
+    <string name="btn_publish_challenge">Publish Challenge</string>
+
+    <!-- Additional Profile & Settings -->
+    <string name="title_edit_profile">Edit Profile</string>
+    <string name="label_edit_image">Edit Image</string>
+    <string name="label_edit_name">Edit Name</string>
+    <string name="label_edit_age">Edit Age</string>
+    <string name="label_edit_gender">Edit Gender</string>
+    <string name="label_edit_phone">Edit Phone Number</string>
+    <string name="label_edit_email">Edit Email</string>
+    <string name="btn_save_finish">Save &amp; Finish</string>
+    <string name="title_account_settings">Account Settings</string>
+    <string name="btn_logout">Log Out</string>
+    <string name="msg_fitness_level_local">* Fitness level saved on this device</string>
+    <string name="msg_profile_saved_local">Profile Saved Locally on Device</string>
+
+    <!-- Additional Owner & Trainer -->
+    <string name="title_command_center">Command Center</string>
+    <string name="label_revenue">Revenue</string>
+    <string name="label_capacity">Capacity</string>
+    <string name="label_coming_soon">Coming Soon</string>
+    <string name="title_recent_signups">Recent Sign-ups</string>
+    <string name="desc_add_trainer">Add New Trainer</string>
+    <string name="hint_specialization">Specialization</string>
+    <string name="hint_experience_years">Experience (Years)</string>
+    <string name="btn_save_trainer">Save Trainer</string>
+    <string name="btn_add_trainer_toggle">+ ADD TRAINER</string>
+    <string name="label_trainer_verification_demo">Trainer Verification (Demo)</string>
+    <string name="label_preview_feature">Preview Feature</string>
+    <string name="label_preview">Preview</string>
+    <string name="placeholder_dash">--</string>
+
+    <!-- Onboarding Hints -->
+    <string name="hint_description">Description</string>
+    <string name="hint_address">Address</string>
+    <string name="hint_city">City</string>
+    <string name="hint_monthly_fee">Monthly Fee</string>
+    <string name="hint_tier">Tier</string>
+    <string name="hint_opening">Opening</string>
+    <string name="hint_closing">Closing</string>
+
+    <!-- Auth -->
+    <string name="hint_email_address">Email Address</string>
+    <string name="label_verification_code">Verification Code</string>
+    <string name="btn_switch_signup">New user? Sign Up</string>
+    <string name="msg_join_akhada">Join the Akhada</string>
+
+    <!-- Formatting -->
+    <string name="trainer_load_format">%1$d / %2$d</string>
+    <string name="member_plan_status_format">%1$s • %2$s</string>
+
+    <!-- Toast & Errors -->
+    <string name="error_fill_all_fields">Please fill all fields</string>
+    <string name="msg_gym_established">Gym Established Successfully!</string>
+    <string name="error_gym_create_failed">Failed to create gym: %1$d</string>
+    <string name="error_network">Network error: %1$s</string>
+    <string name="msg_registration_success">Registration Successful! Welcome to Akhada.</string>
+    <string name="error_invalid_email">Invalid email format</string>
+    <string name="error_phone_digits">Phone number must be exactly 10 digits</string>
+    <string name="error_password_length">Password must be at least 8 characters long</string>
+    <string name="error_age_range">Age must be between 10 and 100</string>
+    <string name="msg_auth_success">Authentication Successful</string>
+    <string name="error_invalid_credentials">Invalid Credentials</string>
+    <string name="error_validation_auth">Validation Error: Verify Name, Email and Password</string>
+    <string name="error_rate_limit">Rate Limit Exceeded. Try again later.</string>
+    <string name="error_server_handshake">Server Handshake Failure: %1$d</string>
+    <string name="error_gateway_timeout">Gateway Timeout. Check local Wi-Fi.</string>
+    <string name="error_critical_connection">Critical Connection Failure</string>
+    <string name="msg_otp_sent">OTP Sent: 1234</string>
+    <string name="error_fill_login">Please fill Name, Email, and Password</string>
+    <string name="error_init_auth">Error initializing auth state</string>
+    <string name="error_invalid_otp">Invalid OTP Security Code</string>
+    <string name="error_session_cache">Session caching failure</string>
+    <string name="error_sync_points">Failed to sync points</string>
+    <string name="error_points_sync_failed">Points sync failed</string>
+    <string name="msg_trainers_synchronized">Trainers Synchronized</string>
+    <string name="msg_trainer_added">Trainer Added Successfully!</string>
+    <string name="error_location_required">Location access is required.</string>
+    <string name="error_search_failed">Search Failed: %1$d</string>
+    <string name="error_backend_unreachable">Backend Unreachable</string>
+    <string name="msg_selected">Selected: %1$s</string>
+    <string name="error_select_experience">Please select your experience level</string>
+    <string name="error_location_denied">Location permission denied</string>
+    <string name="error_fetch_location">Unable to fetch location parameters</string>
+    <string name="error_location_failure">Location detection failure</string>
+    <string name="msg_challenge_dispatched">Challenge Dispatched Successfully!</string>
+    <string name="msg_verification_sent">Verification sent to trainer!</string>
+    <string name="error_server_msg">%1$s: %2$s</string>
+    <string name="error_fill_all_fields_publish">Please fill all fields before publishing</string>
+    <string name="error_network_link_failure">Network Link Failure: Check Server Connectivity</string>
+    <string name="error_no_server_details">No details returned by server</string>
+    <string name="label_reg_failed">Registration Failed (%1$d)</string>
+    <string name="label_validation_err">Validation Error (%1$d)</string>
+    <string name="label_server_err">Server Error (%1$d)</string>
+    <string name="msg_document_selected">Document selected</string>
+    <string name="title_verification_dispatched">Verification Dispatched</string>
 </resources>

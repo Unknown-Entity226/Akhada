@@ -106,13 +106,13 @@ class TrainersFragment : Fragment() {
                                 name = item.trainerName,
                                 info = item.specialization,
                                 load = -1, // -1 means not yet tracked
-                                salary = "₹45,000", // Placeholder
+                                salary = getString(R.string.placeholder_dash), 
                                 memberCount = -1,
-                                experience = "${item.experienceYears} Years"
+                                experience = getString(R.string.label_age_format, item.experienceYears.toString()) // Reusing age format for years
                             ))
                         }
                         adapter.notifyDataSetChanged()
-                        Toast.makeText(requireContext(), "Trainers Synchronized", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.msg_trainers_synchronized), Toast.LENGTH_SHORT).show()
                     }
                 }
             } catch (e: Exception) {
@@ -129,7 +129,7 @@ class TrainersFragment : Fragment() {
                 withContext(Dispatchers.Main) {
                     progress.visibility = View.GONE
                     if (response.isSuccessful) {
-                        Toast.makeText(requireContext(), "Trainer Added Successfully!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), getString(R.string.msg_trainer_added), Toast.LENGTH_SHORT).show()
                         layoutAddTrainer.visibility = View.GONE
                         // Refresh from server to ensure state consistency
                         loadTrainers()
@@ -176,7 +176,7 @@ class TrainerAdapter(private val trainers: List<Trainer>) : RecyclerView.Adapter
         if (trainer.load == -1) {
             holder.pbLoad.progress = 0
             holder.pbLoad.alpha = 0.3f
-            holder.tvEnrolled.text = "—"
+            holder.tvEnrolled.text = holder.itemView.context.getString(R.string.placeholder_dash)
         } else {
             // Calculate progress based on default max 10
             val currentClients = trainer.memberCount
@@ -191,7 +191,7 @@ class TrainerAdapter(private val trainers: List<Trainer>) : RecyclerView.Adapter
                 else -> Color.RED
             }
             holder.pbLoad.progressTintList = ColorStateList.valueOf(color)
-            holder.tvEnrolled.text = "$currentClients / $maxClients"
+            holder.tvEnrolled.text = holder.itemView.context.getString(R.string.trainer_load_format, currentClients, maxClients)
         }
 
         holder.tvSalary.text = trainer.salary
