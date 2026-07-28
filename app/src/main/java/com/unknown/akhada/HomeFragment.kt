@@ -6,11 +6,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.unknown.akhada.data.SessionManager
 
 class HomeFragment : Fragment() {
 
     private lateinit var sessionManager: SessionManager
+
+    companion object {
+        private var hasShownBodyMeasurementsDialog = false
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -24,6 +29,31 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         sessionManager = SessionManager(requireContext())
         setupUI(view)
+        checkBodyMeasurements()
+    }
+
+    private fun checkBodyMeasurements() {
+        if (!sessionManager.hasBodyMeasurements() && !hasShownBodyMeasurementsDialog) {
+            showBodyMeasurementsDialog()
+        }
+    }
+
+    private fun showBodyMeasurementsDialog() {
+        hasShownBodyMeasurementsDialog = true
+        MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Akhada_Dialog)
+            .setTitle("Complete Your Profile")
+            .setMessage("Track your progress accurately by entering your starting body measurements.")
+            .setPositiveButton("Enter Details") { dialog, _ ->
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragmentContainer, BodyMeasurementsFragment())
+                    .addToBackStack(null)
+                    .commit()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Later") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     override fun onResume() {

@@ -27,6 +27,8 @@ class SessionManager(context: Context) {
         private const val KEY_WORKOUTS_COUNT = "workouts_count"
         private const val KEY_JOINED_GYM_NAME = "joined_gym_name"
         private const val KEY_GYM_ID = "gym_id"
+        private const val KEY_WEIGHT = "user_weight"
+        private const val KEY_HEIGHT = "user_height"
 
         // Owner Specific
         private const val KEY_OWNER_GYM_NAME = "owner_gym_name"
@@ -196,6 +198,22 @@ class SessionManager(context: Context) {
         val id = prefs.getInt(KEY_GYM_ID, -1)
         return if (id == -1) null else id
     }
+
+    fun saveBodyMeasurements(weight: Float, height: Float) {
+        prefs.edit {
+            putFloat(KEY_WEIGHT, weight)
+            putFloat(KEY_HEIGHT, height)
+        }
+    }
+
+    fun hasBodyMeasurements(): Boolean {
+        val weight = prefs.getFloat(KEY_WEIGHT, 0f)
+        val height = prefs.getFloat(KEY_HEIGHT, 0f)
+        return weight > 0 && height > 0
+    }
+
+    fun getWeight(): Float = prefs.getFloat(KEY_WEIGHT, 0f)
+    fun getHeight(): Float = prefs.getFloat(KEY_HEIGHT, 0f)
 
     fun getAccessToken(): String? = prefs.getString(KEY_TOKEN, null)
 
