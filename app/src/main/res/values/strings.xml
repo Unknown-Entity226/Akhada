@@ -58,7 +58,7 @@
     <!-- Profile -->
     <string name="profile_workouts">42 Workouts</string>
     <string name="profile_gym">Iron Core Akhada</string>
-    <string name="profile_attendance">85% Att.</string>
+    <string name="profile_attendance">85%% Att.</string>
     <string name="profile_name_mock">Aarav Gupta</string>
     <string name="btn_edit_profile">Edit Profile</string>
     <string name="btn_body_measurements">Body Measurements</string>

@@ -37,7 +37,6 @@ class EquipmentCategoryAdapter(private val categories: List<EquipmentCategory>) 
         holder.rvItems.adapter = EquipmentCardAdapter(category.items)
         
         // Performance optimization for nested scrolls
-        holder.rvItems.setHasFixedSize(true)
         holder.rvItems.isNestedScrollingEnabled = false
     }
 
